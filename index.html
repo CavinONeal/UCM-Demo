@@ -120,18 +120,15 @@ footer{color:var(--muted);font-size:13px;padding:28px 0 40px;border-top:1px soli
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .hacts{display:flex;gap:8px}
 .gatebox{max-width:440px;margin:-56px auto 60px;position:relative;z-index:1;background:#fff;border-radius:16px;padding:28px;box-shadow:0 10px 32px rgba(14,39,64,.12)}
-.gatebox h2,#pwdlg h2{font-size:20px;color:var(--navy)}
-.gatebox p,#pwdlg p{font-size:14px;margin:8px 0 18px}
-.gatebox input[type=password],#pwdlg input{width:100%;font:16px system-ui;padding:12px 14px;border:1px solid #C9D3DD;border-radius:10px;margin-bottom:12px}
-.gatebox input:focus,#pwdlg input:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+.gatebox h2{font-size:20px;color:var(--navy)}
+.gatebox p{font-size:14px;margin:8px 0 18px}
+.gatebox input[type=password]{width:100%;font:16px system-ui;padding:12px 14px;border:1px solid #C9D3DD;border-radius:10px;margin-bottom:12px}
+.gatebox input:focus{outline:2px solid var(--teal);border-color:var(--teal)}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);margin:2px 0 16px}
 .go{appearance:none;border:0;background:var(--teal);color:#fff;font:600 15px system-ui;padding:12px 18px;border-radius:10px;cursor:pointer;width:100%}
 .go:hover{background:#1AA095}.go:disabled{opacity:.7;cursor:wait}
 .go.ghost{background:#EEF2F5;color:var(--ink)}
 .err{color:#C0392B;font-size:14px;min-height:20px;margin-top:10px}
-#pwdlg{border:0;border-radius:16px;padding:28px;max-width:440px;width:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.25)}
-#pwdlg::backdrop{background:rgba(14,39,64,.5)}
-#pwdlg .row{display:flex;gap:10px;margin-top:8px}
 .vbox{position:relative}
 .vload{position:absolute;inset:0;display:grid;place-items:center;background:rgba(14,39,64,.55);color:#fff;font-weight:600;cursor:pointer;text-align:center}
 .vload .bar{width:240px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin:0 auto 10px;overflow:hidden}
@@ -149,7 +146,6 @@ button.card{display:block;width:100%}
         <div><div class="n">UNDERCUTTERS</div><div class="s">Marine Helm</div></div>
       </div>
       <div class="hacts" id="hacts" hidden>
-        <button class="btn" id="chpw" type="button">Change password</button>
         <button class="btn" id="lock" type="button">Lock</button>
       </div>
     </div>
@@ -223,17 +219,6 @@ button.card{display:block;width:100%}
   </section>
 </main>
 
-<!-- Change password -->
-<dialog id="pwdlg">
-  <form method="dialog" id="pwform">
-    <h2>Change password</h2>
-    <p class="muted">Choose a new password of at least 12 characters. This makes a new <b>key.json</b> file. The new password works once that file replaces the old one in the GitHub repo.</p>
-    <input id="np1" type="password" autocomplete="new-password" placeholder="New password" minlength="12" required>
-    <input id="np2" type="password" autocomplete="new-password" placeholder="Repeat new password" minlength="12" required>
-    <div class="err" id="perr" role="alert"></div>
-    <div class="row"><button class="go ghost" value="cancel" formnovalidate type="submit">Cancel</button><button class="go" id="pwok" type="button">Make key.json</button></div>
-  </form>
-</dialog>
 
 <footer><div class="wrap">UnderCutters Marine · Bradenton, Florida · Specifications shown are design targets.</div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -261,12 +246,6 @@ async function unwrap(kj, password) {
   const k = await kek(password, b64d(kj.salt), kj.iter);
   const raw = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64d(kj.iv), additionalData: te.encode("ucm-key")}, k, b64d(kj.wrapped));
   return new Uint8Array(raw);
-}
-async function wrap(raw, password) {
-  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 600000;
-  const k = await kek(password, salt, iter);
-  const ct = await crypto.subtle.encrypt({name: "AES-GCM", iv, additionalData: te.encode("ucm-key")}, k, raw);
-  return {v: 1, kdf: "PBKDF2-SHA256", iter, salt: b64e(salt), iv: b64e(iv), wrapped: b64e(ct)};
 }
 const useKey = raw => crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
 const CH = 4 * 1024 * 1024;
@@ -326,7 +305,6 @@ async function start() {
 function forget() { localStorage.removeItem(STORE); sessionStorage.removeItem(STORE); }
 async function open_(raw) {
   KEY = await useKey(raw);
-  window._raw = raw;
   const r = await fetch("catalog.bin", {cache: "no-cache"});
   const buf = new Uint8Array(await r.arrayBuffer());
   CAT = JSON.parse(new TextDecoder().decode(await decChunk(buf, "catalog", 0, true)));
@@ -452,20 +430,6 @@ $("#dl").onclick = async () => {
 addEventListener("hashchange", () => { if (!CAT) return; const h = hashParams(); if (h.id && (!cur || h.id !== cur.id) && CAT.videos.find(v => v.id === h.id)) load(h.id, h.t, true); });
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); }
 
-// ---------- change password ----------
-$("#chpw").onclick = () => { $("#np1").value = $("#np2").value = ""; $("#perr").textContent = ""; $("#pwdlg").showModal(); };
-$("#pwok").onclick = async () => {
-  const a = $("#np1").value, b = $("#np2").value;
-  if (a.length < 12) return $("#perr").textContent = "Use at least 12 characters.";
-  if (a !== b) return $("#perr").textContent = "The two passwords don't match.";
-  $("#pwok").disabled = true; $("#pwok").textContent = "Working…";
-  const kj = await wrap(window._raw, a);
-  const blob = new Blob([JSON.stringify(kj, null, 1) + "\n"], {type: "application/json"});
-  const l = document.createElement("a"); l.href = URL.createObjectURL(blob); l.download = "key.json"; l.click();
-  $("#pwok").disabled = false; $("#pwok").textContent = "Make key.json";
-  $("#pwdlg").close();
-  toast("key.json downloaded. Upload it to the repo, replacing the old one.");
-};
 
 start();
 </script>
