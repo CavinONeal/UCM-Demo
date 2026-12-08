@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>UnderCutters Helm · Media</title>
+<title>UnderCurrent Marine Helm · Media</title>
 <link rel="icon" href="assets/favicon.png">
 <style>
 @font-face{font-family:MontX;src:url(assets/fonts/Montserrat-ExtraBold.ttf);font-weight:800}
@@ -143,7 +143,7 @@ button.card{display:block;width:100%}
     <div class="top">
       <div class="brand">
         <img src="assets/logo.png" alt="">
-        <div><div class="n">UNDERCUTTERS</div><div class="s">Marine Helm</div></div>
+        <div><div class="n">UNDERCURRENT</div><div class="s">Marine Helm</div></div>
       </div>
       <div class="hacts" id="hacts" hidden>
         <button class="btn" id="lock" type="button">Lock</button>
@@ -163,7 +163,7 @@ button.card{display:block;width:100%}
   <form class="gatebox" id="gform" autocomplete="on">
     <h2>Enter password</h2>
     <p class="muted">Everything in this library is encrypted. It unlocks in your browser; the password is never sent anywhere.</p>
-    <input type="text" name="username" value="UnderCutters Helm media" autocomplete="username" hidden>
+    <input type="text" name="username" value="UnderCurrent Marine Helm media" autocomplete="username" hidden>
     <label for="pw" class="sr">Password</label>
     <input id="pw" type="password" autocomplete="current-password" placeholder="Password" required>
     <label class="chk"><input type="checkbox" id="remember"> Keep me signed in on this device</label>
@@ -220,7 +220,7 @@ button.card{display:block;width:100%}
 </main>
 
 
-<footer><div class="wrap">UnderCutters Marine · Bradenton, Florida · Specifications shown are design targets.</div></footer>
+<footer><div class="wrap">UnderCurrent Marine EV · Bradenton, Florida · Specifications shown are design targets.</div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -309,7 +309,7 @@ async function open_(raw) {
   const buf = new Uint8Array(await r.arrayBuffer());
   CAT = JSON.parse(new TextDecoder().decode(await decChunk(buf, "catalog", 0, true)));
   $("#gate").hidden = true; $("#lib").hidden = false; $("#hacts").hidden = false;
-  $("#sub").textContent = "Product videos, specs, build plans and 3D models for the UnderCutters Helm.";
+  $("#sub").textContent = "Product videos, specs, build plans and 3D models for the UnderCurrent Marine Helm.";
   render();
 }
 $("#lock").onclick = () => { forget(); location.hash = ""; location.reload(); };

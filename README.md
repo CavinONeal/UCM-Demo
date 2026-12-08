@@ -1,4 +1,4 @@
-# UnderCutters Helm media library
+# UnderCurrent Marine Helm media library
 
 A password-protected media library, served with GitHub Pages.
 
