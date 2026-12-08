@@ -176,6 +176,22 @@ td.num{color:var(--muted)}
 .toast.show{opacity:1;transform:translateX(-50%)}
 footer{color:var(--muted);font-size:12.5px;padding:10px 0 20px}
 
+/* in-page viewer (documents, spreadsheets, 3D) */
+.viewer{position:fixed;inset:0;z-index:30;background:rgba(10,26,44,.94);display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
+.vbar{display:flex;align-items:center;gap:10px;padding:10px 16px;color:#fff;background:var(--navy);box-shadow:0 2px 12px rgba(0,0,0,.3)}
+.vbar h3{font-size:15px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbar .pgn{font:600 13px system-ui;color:#B9CADA;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vbody{flex:1;overflow:auto;position:relative;padding:16px 12px 40px}
+.vbody.model{padding:0;overflow:hidden}
+.vbody iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.pg{position:relative;margin:0 auto 14px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.pg canvas{display:block;width:100%;height:100%}
+.vmsg{color:#fff;text-align:center;margin-top:30vh;font-weight:600}
+.vmsg .bar{width:240px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin:12px auto 0;overflow:hidden}
+.vmsg .bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}
+.wm{position:absolute;inset:0;pointer-events:none;z-index:2;background-repeat:repeat}
+@media print{body *{display:none!important}body::after{content:"Printing is turned off for this library.";display:block;padding:40px;font:16px system-ui}}
+
 @media (max-width:980px){
   .vlay,.alay{grid-template-columns:1fr}
   .vside{max-height:none}.chbox{max-height:300px}
@@ -228,7 +244,8 @@ footer{color:var(--muted);font-size:12.5px;padding:10px 0 20px}
     <div class="vlay">
       <div class="stage">
         <div class="vbox">
-          <video id="vid" controls playsinline preload="metadata"></video>
+          <video id="vid" controls playsinline preload="metadata" controlslist="nodownload" disablepictureinpicture></video>
+          <div class="wm" id="vwm"></div>
           <div class="vload" id="vload" hidden><div><div class="bar"><i id="vbar"></i></div><span id="vmsg">Unlocking video…</span></div></div>
         </div>
         <div class="vmeta">
@@ -395,19 +412,22 @@ $("#lock").onclick = () => { forget(); location.hash = ""; location.reload(); };
 const LOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>`;
 let TABS = [];
 const GI = c => (c && c.groups || []).flatMap(g => g.items);
+// Everyone views inside the page. Only admin logins get download buttons, links and the logo pack.
+const ADMIN = () => !!(S && S.keys.admin);
+const shown = list => list.filter(x => ADMIN() || !(x.dl && !x.view));
 function build() {
   const G = CAT.groups || [], grp = k => G.find(g => g.key === k);
   // attach where each file lives and which key opens it
   for (const it of [...CAT.videos, ...CAT.docs, ...CAT.models, ...GI(CAT)]) { it._key = S.keys.media; it._path = it.enc; }
   const docTabs = [
     {id: "specs", label: "Technical documents", title: "Helm specs and build plans", items: CAT.docs, kind: "doc",
-     hint: () => `${CAT.docs.length} PDFs · ${CAT.docs.reduce((a, d) => a + (d.pages || 0), 0)} pages · open in a new tab`},
-    grp("customer") && {id: "customers", label: "Customer documents", title: "Customer documents", items: grp("customer").items, kind: "doc",
-     hint: () => "PDFs open in a new tab · spreadsheets download"},
+     hint: () => `${CAT.docs.length} PDFs · ${CAT.docs.reduce((a, d) => a + (d.pages || 0), 0)} pages · opens in the viewer`},
+    grp("customer") && {id: "customers", label: "Customer documents", title: "Customer documents", items: shown(grp("customer").items), kind: "doc",
+     hint: () => "Opens in the viewer"},
     {id: "models", label: "3D models", title: "Interactive 3D models", items: CAT.models, kind: "model",
-     hint: () => "Open in a new tab · drag to turn, pinch or scroll to zoom"},
-    grp("brand") && {id: "brand", label: "Logos and brand", title: "Logos and brand", items: grp("brand").items, kind: "doc",
-     hint: () => "The logo sheet opens in a new tab · the logo pack downloads as a zip"},
+     hint: () => "Opens in the viewer · drag to turn, pinch or scroll to zoom"},
+    grp("brand") && {id: "brand", label: "Logos and brand", title: "Logos and brand", items: shown(grp("brand").items), kind: "doc",
+     hint: () => ADMIN() ? "The logo sheet opens in the viewer · the logo pack downloads as a zip" : "Opens in the viewer"},
   ].filter(Boolean);
   TABS = [{id: "home", label: "Home"}, {id: "videos", label: "Videos", n: CAT.videos.length}, ...docTabs.map(t => ({id: t.id, label: t.label, n: t.items.length})),
           {id: "files", label: "All files"}, {id: "investor", label: "Investor", lock: true}];
@@ -427,6 +447,8 @@ function build() {
   $("#qgrid").innerHTML = TABS.filter(t => !["home", "admin"].includes(t.id)).map(t => `<button class="q" type="button" data-go="${t.id}"><b>${esc(t.label)}</b><small>${
     t.id === "files" ? "Every file in one list" : t.id === "investor" ? (S.keys.investor ? "Business plan and partners" : "Needs investor access") : NOTE[t.id](t.n)}</small></button>`).join("");
   $("#qgrid").onclick = e => { const q = e.target.closest("[data-go]"); if (q) showTab(q.dataset.go); };
+  $("#copy").hidden = $("#dl").hidden = !ADMIN();
+  $("#vwm").style.backgroundImage = wmURL();
   drawFiles(); drawInvestor();
   route(true);
 }
@@ -437,13 +459,13 @@ const tile = (m, kind) => `
     <button class="card" type="button" data-open="${m.id}">
       <div class="thumb ${kind === "model" ? "" : "doc"}" style="background-image:url('${m.thumb}')">${m.pages ? `<span class="dur">${m.pages} ${m.pages === 1 ? "page" : "pages"}</span>` : ""}<div class="prog" hidden><i></i></div></div>
       <div class="b"><span class="tag ${kind === "doc" ? "amber" : ""}">${esc(m.tag)}</span><h3>${esc(m.title)}</h3><p>${esc(m.desc)}</p>
-        <div class="m"><span>${kind === "model" ? "Interactive 3D" : ftype(m.name)}</span><span>${mb(m.size)}</span><span>${m.dl ? "Download ↓" : "Opens ↗"}</span></div></div>
+        <div class="m"><span>${kind === "model" ? "Interactive 3D" : ftype(m.name)}</span><span>${mb(m.size)}</span><span>${m.dl && !m.view ? "Download ↓" : "View"}</span></div></div>
     </button>`;
 const ftype = n => ({pdf: "PDF", xlsx: "Excel", zip: "Zip"})[n.split(".").pop().toLowerCase()] || "File";
 let curTab = null;
 function showTab(id, push = true) {
   if (!TABS.find(t => t.id === id)) id = "home";
-  curTab = id;
+  curTab = id; closeViewer();
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === id));
   document.querySelectorAll("[role=tabpanel]").forEach(p => p.hidden = p.id !== "p-" + id);
   if (id !== "videos" && !vid.paused) vid.pause();
@@ -478,7 +500,7 @@ function drawFiles() {
   const q = ($("#ffind").value || "").trim().toLowerCase();
   let count = 0;
   $("#ftable").innerHTML = sets.map(([f, list]) => {
-    const l = list.filter(x => !q || (x.name + " " + x.title).toLowerCase().includes(q)); count += l.length;
+    const l = shown(list).filter(x => !q || (x.name + " " + x.title).toLowerCase().includes(q)); count += l.length;
     return l.length ? `<tr class="folder"><td colspan="3">📁 ${f}/</td></tr>` + l.map(x => {
       const e = x.name.split(".").pop().toLowerCase(), [k, c] = e === "mp4" ? ["video", ""] : e === "html" ? ["3D", ""] : [e === "xlsx" ? "excel" : e, "doc"];
       return `<tr><td><a href="#" data-${f === "videos" ? "id" : "open"}="${x.id}">${esc(x.name)}</a></td><td><span class="ft ${c}">${k}</span></td><td class="num">${mb(x.size)}</td></tr>`;
@@ -498,7 +520,7 @@ function drawInvestor() {
   $("#iform").hidden = !locked; $("#ibody").hidden = locked;
   if (locked) return;
   $("#ibody").innerHTML = ICAT.groups.map(g => `
-    <div class="ph"><h2>${esc(g.title)}</h2><span class="hint">${g.items.length} files · PDFs open in a new tab · the spreadsheet downloads</span></div>
+    <div class="ph"><h2>${esc(g.title)}</h2><span class="hint">${g.items.length} files · opens in the viewer</span></div>
     <div class="grid">${g.items.map(d => tile(d, "doc")).join("")}</div>`).join("");
 }
 $("#iform").onsubmit = async e => {
@@ -526,28 +548,105 @@ document.addEventListener("click", e => {
   const o = e.target.closest("[data-open]");
   if (o) { e.preventDefault(); openItem(o.dataset.open, o); }
 });
+const blobs = {};
+async function getBlob(item, onp) {
+  if (blobs[item.id]) return blobs[item.id];
+  return blobs[item.id] = new Blob(await fetchDec(item._path, item.id, item.size, item._key, onp), {type: item.mime});
+}
 async function getURL(item, onp) {
   if (urls[item.id]) return urls[item.id];
-  const parts = await fetchDec(item._path, item.id, item.size, item._key, onp);
-  return urls[item.id] = URL.createObjectURL(new Blob(parts, {type: item.mime}));
+  return urls[item.id] = URL.createObjectURL(await getBlob(item, onp));
 }
-// PDFs and 3D views open in a new tab (opened at once so it isn't blocked, then pointed at the decrypted file).
-async function openItem(id, el) {
+// Documents, spreadsheets (as a view-only rendering) and 3D models open in a viewer inside the page.
+async function openItem(id) {
   const item = all().find(x => x.id === id);
-  if (item.dl) return downloadItem(item, el);
-  const w = window.open("", "_blank");
-  if (w) w.document.write(`<title>${esc(item.title)}</title><body style="font:16px system-ui;color:#0E2740;display:grid;place-items:center;height:90vh">Unlocking ${esc(item.title)}…</body>`);
-  const pr = el && el.querySelector(".prog");
-  if (pr) { pr.hidden = false; pr.firstElementChild.style.width = "0%"; }
-  try {
-    const u = await getURL(item, p => pr && (pr.firstElementChild.style.width = (p * 100).toFixed(0) + "%"));
-    if (w && !w.closed) w.location.href = u;
-    else { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.click(); }
-  } catch (err) { if (w) w.close(); toast("Couldn't open: " + (err.message || err)); }
-  finally { if (pr) pr.hidden = true; }
+  if (item.dl && !item.view) return ADMIN() ? downloadItem(item) : toast("This file is available to admins only.");
+  const v = item.view ? Object.assign({}, item.view, {title: item.title, _key: item._key, _path: item._path.slice(0, item._path.length - item.enc.length) + item.view.enc}) : item;
+  openViewer(v, item);
 }
+let VW = null, PDFJS = null;
+function wmURL() {
+  const who = S.name && !/password|recovery/i.test(S.name) ? S.name + " · Confidential" : "UnderCurrent Marine EV · Confidential";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="260"><text x="210" y="130" text-anchor="middle" transform="rotate(-28 210 130)" font-family="system-ui,sans-serif" font-size="17" font-weight="600" fill="rgba(14,39,64,0.09)">${esc(who)}</text></svg>`;
+  return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
+}
+async function openViewer(v, orig) {
+  closeViewer();
+  const isModel = v.mime === "text/html";
+  const el = document.createElement("div"); el.className = "viewer"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", v.title);
+  el.innerHTML = `<div class="vbar"><h3>${esc(v.title)}</h3><span class="pgn" id="vw-pg"></span>
+    ${isModel ? "" : `<button class="btn" type="button" data-z="-1" title="Zoom out">−</button><button class="btn" type="button" data-z="0">Fit</button><button class="btn" type="button" data-z="1" title="Zoom in">+</button>`}
+    ${ADMIN() ? `<button class="btn" type="button" id="vw-dl">Download</button>` : ""}<button class="btn" type="button" id="vw-x">Close ✕</button></div>
+    <div class="vbody${isModel ? " model" : ""}" id="vw-body"><div class="vmsg">Unlocking ${esc(v.title)}…<div class="bar"><i id="vw-bar"></i></div></div></div>`;
+  document.body.appendChild(el); document.body.style.overflow = "hidden";
+  VW = {el, v, zoom: 1, doc: null, obs: null};
+  const me = VW;
+  el.querySelector("#vw-x").onclick = closeViewer;
+  if (el.querySelector("#vw-dl")) el.querySelector("#vw-dl").onclick = () => downloadItem(orig);
+  el.querySelectorAll("[data-z]").forEach(b => b.onclick = () => { const z = +b.dataset.z; me.zoom = z === 0 ? 1 : Math.min(4, Math.max(.4, me.zoom * (z > 0 ? 1.25 : .8))); layoutPdf(me); });
+  el.querySelector("#vw-x").focus();
+  try {
+    const blob = await getBlob(v, p => { const b = el.querySelector("#vw-bar"); if (b) b.style.width = (p * 100).toFixed(0) + "%"; });
+    if (VW !== me) return;
+    const body = el.querySelector("#vw-body");
+    if (isModel) {
+      const f = document.createElement("iframe");
+      f.setAttribute("sandbox", "allow-scripts"); f.title = v.title; f.srcdoc = await blob.text();
+      body.innerHTML = ""; body.appendChild(f);
+      return;
+    }
+    if (!PDFJS) { PDFJS = await import(new URL("assets/pdfjs/pdf.min.mjs", location.href).href); PDFJS.GlobalWorkerOptions.workerSrc = new URL("assets/pdfjs/pdf.worker.min.mjs", location.href).href; }
+    me.doc = await PDFJS.getDocument({data: new Uint8Array(await blob.arrayBuffer()), standardFontDataUrl: new URL("assets/pdfjs/standard_fonts/", location.href).href, isEvalSupported: false}).promise;
+    if (VW !== me) { me.doc.destroy(); return; }
+    me.pages = [];
+    for (let i = 1; i <= me.doc.numPages; i++) { const pg = await me.doc.getPage(i); me.pages.push({pg, vp: pg.getViewport({scale: 1})}); }
+    body.onscroll = () => updatePage(me);
+    layoutPdf(me);
+  } catch (err) { if (VW === me) el.querySelector("#vw-body").innerHTML = `<div class="vmsg">Couldn't open: ${esc(err.message || err)}</div>`; }
+}
+function layoutPdf(me) {
+  if (!me.pages) return;
+  const body = me.el.querySelector("#vw-body"), avail = body.clientWidth - 24, wm = wmURL();
+  if (me.obs) me.obs.disconnect();
+  body.innerHTML = "";
+  me.obs = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? drawPage(me, e.target) : (e.target.querySelector("canvas") || {remove() {}}).remove()), {root: body, rootMargin: "800px 0px"});
+  me.pages.forEach(({vp}, i) => {
+    const fit = Math.min(avail, vp.width > vp.height ? 1400 : 980), w = Math.round(fit * me.zoom), h = Math.round(w * vp.height / vp.width);
+    const d = document.createElement("div"); d.className = "pg"; d.dataset.i = i; d.style.width = w + "px"; d.style.height = h + "px";
+    const w2 = document.createElement("div"); w2.className = "wm"; w2.style.backgroundImage = wm; d.appendChild(w2);
+    body.appendChild(d); me.obs.observe(d);
+  });
+  updatePage(me);
+}
+async function drawPage(me, d) {
+  if (d.querySelector("canvas")) return;
+  const {pg, vp} = me.pages[+d.dataset.i], w = d.clientWidth, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const c = document.createElement("canvas"), view = pg.getViewport({scale: w / vp.width * dpr});
+  c.width = Math.floor(view.width); c.height = Math.floor(view.height);
+  d.prepend(c);
+  try { await pg.render({canvasContext: c.getContext("2d"), viewport: view}).promise; } catch {}
+}
+function updatePage(me) {
+  const body = me.el.querySelector("#vw-body"), n = me.pages ? me.pages.length : 0; if (!n) return;
+  let k = 0; body.querySelectorAll(".pg").forEach((d, i) => { if (d.offsetTop - body.scrollTop < body.clientHeight / 3) k = i; });
+  me.el.querySelector("#vw-pg").textContent = `Page ${k + 1} of ${n}`;
+}
+function closeViewer() {
+  if (!VW) return;
+  if (VW.obs) VW.obs.disconnect(); if (VW.doc) VW.doc.destroy();
+  VW.el.remove(); VW = null; document.body.style.overflow = "";
+}
+addEventListener("resize", () => { if (VW && VW.pages) layoutPdf(VW); });
+addEventListener("keydown", e => {
+  if (e.key === "Escape" && VW) { closeViewer(); return; }
+  // Turn off the browser's save and print shortcuts for everyone but admins.
+  if ((e.ctrlKey || e.metaKey) && ["s", "p"].includes(e.key.toLowerCase()) && S && !ADMIN()) { e.preventDefault(); toast("Saving and printing are turned off in this library."); }
+});
+document.addEventListener("contextmenu", e => { if (S && !ADMIN() && (e.target.closest(".viewer, video, .card, .vbox, #ftable"))) e.preventDefault(); });
+document.addEventListener("dragstart", e => { if (S && !ADMIN()) e.preventDefault(); });
 // Spreadsheets and zips can't show in a tab: decrypt, then save with the original file name.
 async function downloadItem(item, el) {
+  if (!ADMIN()) return;
   const pr = el && el.querySelector(".prog");
   if (pr) { pr.hidden = false; pr.firstElementChild.style.width = "0%"; }
   toast("Preparing " + item.name + "…");
@@ -593,12 +692,14 @@ vid.addEventListener("timeupdate", () => {
   document.querySelectorAll(".ch").forEach((b, i) => b.classList.toggle("on", i === k));
 });
 $("#copy").onclick = async () => {
+  if (!ADMIN()) return;
   const u = SITE_URL + "#watch=" + cur.id + (vid.currentTime > 1 ? "&t=" + Math.floor(vid.currentTime) : "");
   try { await navigator.clipboard.writeText(u); toast("Link copied" + (vid.currentTime > 1 ? " at " + mmss(vid.currentTime) : "")); }
   catch { prompt("Copy this link:", u); }
 };
 $("#dl").onclick = async () => {
   toast("Preparing download…");
+  if (!ADMIN()) return;
   try { saveURL(await getURL(cur), cur.name); } catch (err) { toast("Couldn't download: " + (err.message || err)); }
 };
 function toast(m, ms = 2600) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), ms); }
