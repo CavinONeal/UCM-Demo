@@ -24,7 +24,7 @@ h1,h2,h3{font-family:MontX,system-ui,sans-serif;font-weight:800;margin:0;letter-
 /* header + tabs */
 header{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px rgba(14,39,64,.25)}
 .top{height:var(--hdr);display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;cursor:pointer}
 .brand img{width:40px;height:40px;object-fit:contain}
 .brand .n{font-family:MontX,sans-serif;font-size:17px;letter-spacing:.08em;line-height:1.1}
 .brand .s{font-family:MontS,sans-serif;font-size:11px;letter-spacing:.22em;color:var(--teal);text-transform:uppercase}
@@ -59,6 +59,19 @@ main{padding:20px 0 28px}
   padding:3px 8px;border-radius:999px;background:rgba(31,181,168,.16);color:var(--teal-d)}
 .tag.amber{background:rgba(233,162,59,.18);color:#A86A12}
 .tag.navy{background:#E3EAF2;color:#3B5B80}
+
+/* home */
+.home{min-height:calc(100vh - var(--hdr) - var(--tabs) - 90px);display:grid;place-items:center;text-align:center;padding:12px 0}
+.home img{width:min(340px,70vw);height:auto;display:block;margin:0 auto 18px}
+.home h1{font-size:clamp(26px,3.4vw,36px);color:var(--navy)}
+.home p{color:var(--muted);max-width:620px;margin:8px auto 22px;font-size:15.5px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px;max-width:1160px;margin:0 auto}
+.q{appearance:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px 12px;cursor:pointer;font:inherit;color:var(--ink);
+  box-shadow:0 4px 14px rgba(14,39,64,.06);transition:transform .15s,box-shadow .15s,border-color .15s;text-align:center}
+.q:hover{transform:translateY(-2px);border-color:var(--teal);box-shadow:0 8px 22px rgba(14,39,64,.1)}
+.q:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.q b{display:block;font-family:MontS,sans-serif;color:var(--navy);font-size:14.5px}
+.q small{color:var(--muted);font-size:12.5px}
 
 /* videos */
 .vlay{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
@@ -203,6 +216,14 @@ footer{color:var(--muted);font-size:12.5px;padding:10px 0 20px}
 
 <!-- Library -->
 <main class="wrap" id="app" hidden>
+  <section role="tabpanel" id="p-home" aria-labelledby="t-home" hidden>
+    <div class="home"><div>
+      <img src="assets/logo_stacked.png" alt="UnderCurrent Marine EV, Bradenton, Florida">
+      <h1 id="hello">Welcome</h1>
+      <p>Videos, technical documents, customer documents, 3D models and brand files for UnderCurrent Marine EV and the UnderCurrent Marine Helm. Choose a tab above, or start here:</p>
+      <div class="qgrid" id="qgrid"></div>
+    </div></div>
+  </section>
   <section role="tabpanel" id="p-videos" aria-labelledby="t-videos" hidden>
     <div class="vlay">
       <div class="stage">
@@ -388,7 +409,7 @@ function build() {
     grp("brand") && {id: "brand", label: "Logos and brand", title: "Logos and brand", items: grp("brand").items, kind: "doc",
      hint: () => "The logo sheet opens in a new tab · the logo pack downloads as a zip"},
   ].filter(Boolean);
-  TABS = [{id: "videos", label: "Videos", n: CAT.videos.length}, ...docTabs.map(t => ({id: t.id, label: t.label, n: t.items.length})),
+  TABS = [{id: "home", label: "Home"}, {id: "videos", label: "Videos", n: CAT.videos.length}, ...docTabs.map(t => ({id: t.id, label: t.label, n: t.items.length})),
           {id: "files", label: "All files"}, {id: "investor", label: "Investor", lock: true}];
   if (S.keys.admin) TABS.push({id: "admin", label: "Admin", sp: true});
   drawTabs();
@@ -400,6 +421,12 @@ function build() {
   $("#vlist").innerHTML = CAT.videos.map(v => `
     <button class="vi" type="button" data-id="${v.id}"><div class="th" style="background-image:url('${v.thumb}')"><span>${mmss(v.duration)}</span></div>
       <div><span class="tag ${v.tagClass}">${esc(v.tag)}</span><b>${esc(v.title)}</b><small>${v.vertical ? "Vertical" : v.chapters.length + " chapters"} · ${mb(v.size)}</small></div></button>`).join("");
+  const first = S.name && !/password|recovery/i.test(S.name) ? S.name.split(/\s+/)[0] : "";
+  $("#hello").textContent = first ? `Welcome, ${first}` : "Welcome";
+  const NOTE = {videos: v => `${v} videos`, specs: v => `${v} documents`, customers: v => `${v} documents`, models: v => `${v} interactive models`, brand: v => `${v} files`};
+  $("#qgrid").innerHTML = TABS.filter(t => !["home", "admin"].includes(t.id)).map(t => `<button class="q" type="button" data-go="${t.id}"><b>${esc(t.label)}</b><small>${
+    t.id === "files" ? "Every file in one list" : t.id === "investor" ? (S.keys.investor ? "Business plan and partners" : "Needs investor access") : NOTE[t.id](t.n)}</small></button>`).join("");
+  $("#qgrid").onclick = e => { const q = e.target.closest("[data-go]"); if (q) showTab(q.dataset.go); };
   drawFiles(); drawInvestor();
   route(true);
 }
@@ -415,16 +442,18 @@ const tile = (m, kind) => `
 const ftype = n => ({pdf: "PDF", xlsx: "Excel", zip: "Zip"})[n.split(".").pop().toLowerCase()] || "File";
 let curTab = null;
 function showTab(id, push = true) {
-  if (!TABS.find(t => t.id === id)) id = "videos";
+  if (!TABS.find(t => t.id === id)) id = "home";
   curTab = id;
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === id));
   document.querySelectorAll("[role=tabpanel]").forEach(p => p.hidden = p.id !== "p-" + id);
   if (id !== "videos" && !vid.paused) vid.pause();
   if (id === "admin") openAdmin();
+  if (id === "videos" && !cur) load(CAT.videos[0].id, 0, false);
   if (id === "investor" && !S.keys.investor) setTimeout(() => $("#ipw").focus(), 0);
   if (push) history.replaceState(null, "", "#" + id);
   scrollTo(0, 0);
 }
+document.querySelector(".brand").onclick = () => { if (S) showTab("home"); };
 $("#tabs").onclick = e => { const b = e.target.closest(".tab"); if (b) showTab(b.dataset.tab); };
 $("#tabs").onkeydown = e => {
   if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
@@ -436,8 +465,7 @@ function route(first) {
   const h = location.hash.slice(1), p = new URLSearchParams(h);
   const vidId = p.get("watch") || (CAT.videos.find(v => v.id === h.split("&")[0]) && h.split("&")[0]);
   if (vidId && CAT.videos.find(v => v.id === vidId)) { showTab("videos", false); load(vidId, +(p.get("t") || 0), true); return; }
-  showTab(h && TABS.find(t => t.id === h) ? h : "videos", !first || !!h);
-  if (!cur) load(CAT.videos[0].id, 0, false);
+  showTab(h && TABS.find(t => t.id === h) ? h : "home", !first || !!h);
 }
 addEventListener("hashchange", () => { if (S) route(false); });
 
@@ -484,6 +512,7 @@ $("#iform").onsubmit = async e => {
     await openInvestor();
     sessionStorage.setItem(STORE + "-inv", JSON.stringify({tag, kek: b64e(kek)}));
     $("#ipw").value = ""; drawTabs(); drawInvestor(); drawFiles(); showTab("investor");
+    const qi = $('#qgrid [data-go="investor"] small'); if (qi) qi.textContent = "Business plan and partners";
   } catch (err) {
     $("#ierr").textContent = err && err.name === "OperationError" ? "That password isn't right." : (err.message || String(err));
   } finally { btn.disabled = false; btn.textContent = "Unlock investor library"; }
