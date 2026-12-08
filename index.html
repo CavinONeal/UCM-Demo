@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>UnderCurrent Marine Helm · Media</title>
+<title>UnderCurrent Marine EV · Media Library</title>
 <link rel="icon" href="assets/favicon.png">
 <style>
 @font-face{font-family:MontX;src:url(assets/fonts/Montserrat-ExtraBold.ttf);font-weight:800}
@@ -143,7 +143,7 @@ button.card{display:block;width:100%}
     <div class="top">
       <div class="brand">
         <img src="assets/logo.png" alt="">
-        <div><div class="n">UNDERCURRENT</div><div class="s">Marine Helm</div></div>
+        <div><div class="n">UNDERCURRENT</div><div class="s">Marine EV</div></div>
       </div>
       <div class="hacts" id="hacts" hidden>
         <button class="btn" id="lock" type="button">Lock</button>
@@ -151,7 +151,7 @@ button.card{display:block;width:100%}
     </div>
     <div class="hero">
       <div>
-        <h1>Helm media library</h1>
+        <h1>Media library</h1>
         <p id="sub">Private library. Enter the password to continue.</p>
       </div>
     </div>
@@ -203,8 +203,10 @@ button.card{display:block;width:100%}
     <div class="grid" id="grid"></div>
   </section>
 
+  <div id="gbefore"></div>
+
   <section aria-labelledby="docs">
-    <div class="sh"><h2 id="docs">Specs and plans</h2><span class="hint" id="dcount"></span></div>
+    <div class="sh"><h2 id="docs">Helm specs and plans</h2><span class="hint" id="dcount"></span></div>
     <div class="grid docs" id="dgrid"></div>
   </section>
 
@@ -212,6 +214,8 @@ button.card{display:block;width:100%}
     <div class="sh"><h2 id="mods">3D models</h2><span class="hint">Opens in a new tab · drag to turn, pinch or scroll to zoom</span></div>
     <div class="grid" id="mgrid"></div>
   </section>
+
+  <div id="gafter"></div>
 
   <section aria-labelledby="files">
     <div class="sh"><h2 id="files">All files</h2><span class="hint" id="fhint"></span></div>
@@ -233,7 +237,7 @@ const mb = b => b >= 1e6 ? (b/1e6).toFixed(b >= 1e8 ? 0 : 1) + " MB" : b >= 1e3 
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const b64e = u => btoa(String.fromCharCode(...new Uint8Array(u)));
 const te = new TextEncoder();
-const STORE = "ucm-media-key";
+const STORE = "ucm-media-key";   // where "Keep me signed in" keeps this library's key
 let KEY = null, CAT = null, cur = null;
 const urls = {};   // id -> decrypted object URL
 
@@ -309,7 +313,7 @@ async function open_(raw) {
   const buf = new Uint8Array(await r.arrayBuffer());
   CAT = JSON.parse(new TextDecoder().decode(await decChunk(buf, "catalog", 0, true)));
   $("#gate").hidden = true; $("#lib").hidden = false; $("#hacts").hidden = false;
-  $("#sub").textContent = "Product videos, specs, build plans and 3D models for the UnderCurrent Marine Helm.";
+  $("#sub").textContent = "Videos, customer documents, Helm specs, 3D models and logos for UnderCurrent Marine EV.";
   render();
 }
 $("#lock").onclick = () => { forget(); location.hash = ""; location.reload(); };
@@ -318,8 +322,10 @@ $("#lock").onclick = () => { forget(); location.hash = ""; location.reload(); };
 function render() {
   const V = CAT.videos, D = CAT.docs, M = CAT.models;
   const fmt = new Date(CAT.updated + "T12:00:00").toLocaleDateString(undefined, {month: "short", day: "numeric", year: "numeric"});
-  $("#stats").innerHTML = [["Videos", V.length], ["Total runtime", mmss(V.reduce((a, v) => a + v.duration, 0))], ["Documents", D.length], ["3D models", M.length], ["Last updated", fmt]]
-    .map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join("");
+  const show = (sel, on) => { $(sel).closest("section").hidden = !on; };
+  show("#now", V.length); show("#vids", V.length); show("#docs", D.length); show("#mods", M.length);
+  $("#stats").innerHTML = [V.length && ["Videos", V.length], V.length && ["Total runtime", mmss(V.reduce((a, v) => a + v.duration, 0))], ["Documents", D.length + GI().filter(x => x.mime !== "application/zip").length], M.length && ["3D models", M.length], ["Last updated", fmt]]
+    .filter(Boolean).map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join("");
   $("#vcount").textContent = `${V.length} videos · ${mb(V.reduce((a, v) => a + v.size, 0))}`;
   $("#dcount").textContent = `${D.length} PDFs · ${D.reduce((a, d) => a + d.pages, 0)} pages · opens in a new tab`;
   $("#grid").innerHTML = V.map(v => `
@@ -329,27 +335,38 @@ function render() {
         <span class="dur">${mmss(v.duration)}</span>
       </div>
       <div class="b"><span class="tag ${v.tagClass}">${esc(v.tag)}</span><h3>${esc(v.title)}</h3><p>${esc(v.desc)}</p>
-        <div class="m"><span>${v.chapters.length} chapters</span><span>${mb(v.size)}</span><span>MP4</span></div></div>
+        <div class="m"><span>${v.vertical ? "Vertical" : v.chapters.length + " chapters"}</span><span>${mb(v.size)}</span><span>MP4</span></div></div>
     </button>`).join("");
   const tile = (m, kind) => `
     <button class="card" type="button" data-open="${m.id}">
-      <div class="thumb ${kind}" style="background-image:url('${m.thumb}')">${m.pages ? `<span class="dur">${m.pages} pages</span>` : ""}<div class="prog" hidden><i></i></div></div>
+      <div class="thumb ${kind}" style="background-image:url('${m.thumb}')">${m.pages ? `<span class="dur">${m.pages} ${m.pages === 1 ? "page" : "pages"}</span>` : ""}<div class="prog" hidden><i></i></div></div>
       <div class="b"><span class="tag ${kind === "doc" ? "amber" : ""}">${esc(m.tag)}</span><h3>${esc(m.title)}</h3><p>${esc(m.desc)}</p>
-        <div class="m"><span>${kind === "doc" ? "PDF" : "Interactive 3D"}</span><span>${mb(m.size)}</span><span>Opens in new tab ↗</span></div></div>
+        <div class="m"><span>${kind === "model" ? "Interactive 3D" : ftype(m.name)}</span><span>${mb(m.size)}</span><span>${m.dl ? "Download ↓" : "Opens in new tab ↗"}</span></div></div>
     </button>`;
   $("#dgrid").innerHTML = D.map(d => tile(d, "doc")).join("");
   $("#mgrid").innerHTML = M.map(m => tile(m, "model")).join("");
-  const rows = [["videos", V], ["docs", D], ["models", M]].map(([f, list]) =>
+  const sect = g => `
+  <section aria-labelledby="g-${g.key}">
+    <div class="sh"><h2 id="g-${g.key}">${esc(g.title)}</h2><span class="hint">${g.items.length} files · PDFs open in a new tab, spreadsheets and zips download</span></div>
+    <div class="grid docs">${g.items.map(d => tile(d, "doc")).join("")}</div>
+  </section>`;
+  const G = CAT.groups || [];
+  $("#gbefore").innerHTML = G.filter(g => g.where === "before").map(sect).join("");
+  $("#gafter").innerHTML = G.filter(g => g.where !== "before").map(sect).join("");
+  const rows = [["videos", V], ...G.filter(g => g.where === "before").map(g => [g.key, g.items]), ["docs", D], ["models", M], ...G.filter(g => g.where !== "before").map(g => [g.key, g.items])].filter(([, list]) => list.length).map(([f, list]) =>
     `<tr class="folder"><td colspan="3">📁 ${f}/</td></tr>` + list.map(x => {
-      const e = x.name.split(".").pop().toLowerCase(), [k, c] = e === "mp4" ? ["video", ""] : e === "html" ? ["3D", ""] : [e, "doc"];
+      const e = x.name.split(".").pop().toLowerCase(), [k, c] = e === "mp4" ? ["video", ""] : e === "html" ? ["3D", ""] : [e === "xlsx" ? "excel" : e, "doc"];
       return `<tr><td><a href="#" data-${f === "videos" ? "id" : "open"}="${x.id}">${esc(x.name)}</a></td><td><span class="ft ${c}">${k}</span></td><td class="num">${mb(x.size)}</td></tr>`;
     }).join("")).join("");
   $("#ftable").innerHTML = rows;
-  $("#fhint").textContent = `${V.length + D.length + M.length} files`;
+  $("#fhint").textContent = `${V.length + D.length + M.length + GI().length} files`;
+  if (!V.length) return;
   const h = hashParams();
   load(h.id && V.find(v => v.id === h.id) ? h.id : V[0].id, h.t, !!h.id);
 }
-const all = () => [...CAT.videos, ...CAT.docs, ...CAT.models];
+const GI = () => (CAT.groups || []).flatMap(g => g.items);
+const all = () => [...CAT.videos, ...CAT.docs, ...CAT.models, ...GI()];
+const ftype = n => ({pdf: "PDF", xlsx: "Excel", zip: "Zip"})[n.split(".").pop().toLowerCase()] || "File";
 function hashParams() { const p = new URLSearchParams(location.hash.slice(1).replace(/^([^&=]+)(&|$)/, "id=$1$2")); return {id: p.get("id"), t: +(p.get("t") || 0)}; }
 
 document.addEventListener("click", e => {
@@ -368,6 +385,7 @@ async function getURL(item, onp) {
 // PDFs and 3D views open in a new tab. The tab is opened at once (so it isn't blocked), then pointed at the decrypted file.
 async function openItem(id, el) {
   const item = all().find(x => x.id === id);
+  if (item.dl) return downloadItem(item, el);
   const w = window.open("", "_blank");
   if (w) w.document.write(`<title>${esc(item.title)}</title><body style="font:16px system-ui;color:#0E2740;display:grid;place-items:center;height:90vh">Unlocking ${esc(item.title)}…</body>`);
   const pr = el && el.querySelector(".prog");
@@ -380,13 +398,25 @@ async function openItem(id, el) {
   finally { if (pr) pr.hidden = true; }
 }
 
+// Spreadsheets and zips can't show in a tab: decrypt, then save with the original file name.
+async function downloadItem(item, el) {
+  const pr = el && el.querySelector(".prog");
+  if (pr) { pr.hidden = false; pr.firstElementChild.style.width = "0%"; }
+  toast("Preparing " + item.name + "…");
+  try {
+    const u = await getURL(item, p => pr && (pr.firstElementChild.style.width = (p * 100).toFixed(0) + "%"));
+    const a = document.createElement("a"); a.href = u; a.download = item.name; document.body.appendChild(a); a.click(); a.remove();
+  } catch (err) { toast("Couldn't download: " + (err.message || err)); }
+  finally { if (pr) pr.hidden = true; }
+}
+
 let loadTok = 0;
 async function load(id, t = 0, play = false) {
   const v = CAT.videos.find(x => x.id === id) || CAT.videos[0], tok = ++loadTok;
   cur = v;
   $("#ptag").textContent = v.tag; $("#ptag").className = "tag " + v.tagClass;
   $("#ptitle").textContent = v.title;
-  $("#pdesc").textContent = `${mmss(v.duration)} · ${v.chapters.length} chapters · ${mb(v.size)}`;
+  $("#pdesc").textContent = `${mmss(v.duration)} · ${v.vertical ? "vertical video" : v.chapters.length + " chapters"} · ${mb(v.size)}`;
   $("#chs").innerHTML = `<li class="lab">Chapters</li>` + v.chapters.map(([s, n]) =>
     `<li><button class="ch" type="button" data-t="${s}"><span class="t">${mmss(s)}</span><span>${esc(n)}</span></button></li>`).join("");
   document.querySelectorAll("#grid .card").forEach(c => c.classList.toggle("on", c.dataset.id === v.id));
