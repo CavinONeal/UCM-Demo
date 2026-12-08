@@ -189,7 +189,6 @@ footer{color:var(--muted);font-size:12.5px;padding:10px 0 20px}
 .vmsg{color:#fff;text-align:center;margin-top:30vh;font-weight:600}
 .vmsg .bar{width:240px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin:12px auto 0;overflow:hidden}
 .vmsg .bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}
-.wm{position:absolute;inset:0;pointer-events:none;z-index:2;background-repeat:repeat}
 @media print{body *{display:none!important}body::after{content:"Printing is turned off for this library.";display:block;padding:40px;font:16px system-ui}}
 
 @media (max-width:980px){
@@ -245,7 +244,6 @@ footer{color:var(--muted);font-size:12.5px;padding:10px 0 20px}
       <div class="stage">
         <div class="vbox">
           <video id="vid" controls playsinline preload="metadata" controlslist="nodownload" disablepictureinpicture></video>
-          <div class="wm" id="vwm"></div>
           <div class="vload" id="vload" hidden><div><div class="bar"><i id="vbar"></i></div><span id="vmsg">Unlocking video…</span></div></div>
         </div>
         <div class="vmeta">
@@ -448,7 +446,6 @@ function build() {
     t.id === "files" ? "Every file in one list" : t.id === "investor" ? (S.keys.investor ? "Business plan and partners" : "Needs investor access") : NOTE[t.id](t.n)}</small></button>`).join("");
   $("#qgrid").onclick = e => { const q = e.target.closest("[data-go]"); if (q) showTab(q.dataset.go); };
   $("#copy").hidden = $("#dl").hidden = !ADMIN();
-  $("#vwm").style.backgroundImage = wmURL();
   drawFiles(); drawInvestor();
   route(true);
 }
@@ -565,11 +562,6 @@ async function openItem(id) {
   openViewer(v, item);
 }
 let VW = null, PDFJS = null;
-function wmURL() {
-  const who = S.name && !/password|recovery/i.test(S.name) ? S.name + " · Confidential" : "UnderCurrent Marine EV · Confidential";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="260"><text x="210" y="130" text-anchor="middle" transform="rotate(-28 210 130)" font-family="system-ui,sans-serif" font-size="17" font-weight="600" fill="rgba(14,39,64,0.09)">${esc(who)}</text></svg>`;
-  return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
-}
 async function openViewer(v, orig) {
   closeViewer();
   const isModel = v.mime === "text/html";
@@ -606,14 +598,13 @@ async function openViewer(v, orig) {
 }
 function layoutPdf(me) {
   if (!me.pages) return;
-  const body = me.el.querySelector("#vw-body"), avail = body.clientWidth - 24, wm = wmURL();
+  const body = me.el.querySelector("#vw-body"), avail = body.clientWidth - 24;
   if (me.obs) me.obs.disconnect();
   body.innerHTML = "";
   me.obs = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? drawPage(me, e.target) : (e.target.querySelector("canvas") || {remove() {}}).remove()), {root: body, rootMargin: "800px 0px"});
   me.pages.forEach(({vp}, i) => {
     const fit = Math.min(avail, vp.width > vp.height ? 1400 : 980), w = Math.round(fit * me.zoom), h = Math.round(w * vp.height / vp.width);
     const d = document.createElement("div"); d.className = "pg"; d.dataset.i = i; d.style.width = w + "px"; d.style.height = h + "px";
-    const w2 = document.createElement("div"); w2.className = "wm"; w2.style.backgroundImage = wm; d.appendChild(w2);
     body.appendChild(d); me.obs.observe(d);
   });
   updatePage(me);
