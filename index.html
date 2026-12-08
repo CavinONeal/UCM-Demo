@@ -9,117 +9,119 @@
 <style>
 @font-face{font-family:MontX;src:url(assets/fonts/Montserrat-ExtraBold.ttf);font-weight:800}
 @font-face{font-family:MontS;src:url(assets/fonts/Montserrat-SemiBold.ttf);font-weight:600}
-:root{--navy:#0E2740;--navy2:#163A5C;--teal:#1FB5A8;--teal-d:#1F7A7A;--mint:#DDF5F1;--sand:#F5F0E4;--amber:#E9A23B;
-  --ink:#14263A;--muted:#5B6B7C;--line:#E2E6EA;--card:#fff;--bg:#F4F6F8}
+:root{--navy:#0E2740;--navy2:#163A5C;--teal:#1FB5A8;--teal-d:#1F7A7A;--mint:#DDF5F1;--amber:#E9A23B;
+  --ink:#14263A;--muted:#5B6B7C;--line:#E2E6EA;--card:#fff;--bg:#F4F6F8;--red:#C0392B;--hdr:64px;--tabs:48px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
 a{color:var(--teal-d)}
 h1,h2,h3{font-family:MontX,system-ui,sans-serif;font-weight:800;margin:0;letter-spacing:.01em}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-
-/* header */
-header{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:28px 0 92px;position:relative;overflow:hidden}
-header::after{content:"";position:absolute;inset:auto -10% -40px -10%;height:120px;
-  background:radial-gradient(60% 100% at 50% 100%,rgba(31,181,168,.18),transparent 70%)}
-.brand{display:flex;align-items:center;gap:16px}
-.brand img{width:56px;height:56px;object-fit:contain}
-.brand .n{font-family:MontX,sans-serif;font-size:20px;letter-spacing:.08em}
-.brand .s{font-family:MontS,sans-serif;font-size:12px;letter-spacing:.22em;color:var(--teal);text-transform:uppercase}
-.hero{margin-top:40px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
-.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15}
-.hero p{margin:10px 0 0;color:#B9CADA;max-width:560px}
-
-/* stats */
-.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:-56px;position:relative;z-index:1}
-.stat{background:var(--card);border-radius:14px;padding:18px 20px;box-shadow:0 6px 24px rgba(14,39,64,.08)}
-.stat .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:MontS,sans-serif}
-.stat .v{font-family:MontX,sans-serif;font-size:26px;color:var(--navy);margin-top:4px}
-
-/* sections */
-section{margin:40px 0}
-.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
-.sh h2{font-size:20px;color:var(--navy)}
-.sh .hint{color:var(--muted);font-size:13px}
-
-/* player */
-.player{display:grid;grid-template-columns:minmax(0,1fr) 320px;background:var(--navy);border-radius:16px;overflow:hidden;
-  box-shadow:0 10px 32px rgba(14,39,64,.18)}
-.player video{width:100%;display:block;aspect-ratio:16/9;background:#000}
-.side{color:#fff;display:flex;flex-direction:column;min-height:0;contain:size}
-.side .meta{padding:18px 20px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
-.tag{display:inline-block;font-family:MontS,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
-  padding:3px 9px;border-radius:999px;background:rgba(31,181,168,.16);color:var(--teal)}
-.tag.amber{background:rgba(233,162,59,.16);color:var(--amber)}
-.side h3{font-size:18px;margin-top:10px}
-.side .d{color:#B9CADA;font-size:13px;margin-top:4px}
-.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.btn{appearance:none;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;border-radius:8px;padding:6px 12px;
-  font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-.btn:hover{border-color:var(--teal);color:var(--teal)}
-.btn:focus-visible,.card:focus-visible,.ch:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-.chs{list-style:none;margin:0;padding:6px 8px 12px;overflow:auto;flex:1}
-.chs .lab{font-family:MontS,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8FB3D9;padding:10px 12px 6px}
-.ch{display:flex;gap:12px;width:100%;text-align:left;background:none;border:0;color:#DDE7F0;padding:8px 12px;border-radius:8px;
-  cursor:pointer;font:14px/1.3 system-ui,sans-serif}
-.ch:hover{background:rgba(255,255,255,.06)}
-.ch .t{font-variant-numeric:tabular-nums;color:#8FB3D9;min-width:42px}
-.ch.on{background:rgba(31,181,168,.16);color:#fff}
-.ch.on .t{color:var(--teal)}
-
-/* cards */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
-.grid.docs{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
-.card{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 4px 18px rgba(14,39,64,.07);cursor:pointer;
-  border:2px solid transparent;transition:transform .15s,box-shadow .15s;text-align:left;padding:0;font:inherit;color:inherit}
-.card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(14,39,64,.12)}
-.card.on{border-color:var(--teal)}
-.thumb{position:relative;aspect-ratio:16/9;background:var(--navy) center/cover no-repeat}
-.thumb .dur{position:absolute;right:10px;bottom:10px;background:rgba(14,39,64,.85);color:#fff;font:600 12px/1 system-ui;padding:5px 7px;border-radius:6px}
-.thumb .play{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .15s;background:rgba(14,39,64,.25)}
-.card:hover .play,.card:focus-visible .play{opacity:1}
-.play span{width:56px;height:56px;border-radius:50%;background:var(--teal);display:grid;place-items:center}
-.card .b{padding:14px 16px 16px}
-a.card{display:block;text-decoration:none}
-.thumb.doc{aspect-ratio:4/3;background-color:#fff;border-bottom:1px solid var(--line)}
-.thumb.doc .dur{top:10px;bottom:auto}
-.card h3{font-size:16px;color:var(--navy);margin-top:8px}
-.card p{margin:6px 0 0;color:var(--muted);font-size:13.5px}
-.card .m{margin-top:10px;font-size:12.5px;color:var(--muted);display:flex;gap:14px}
-
-/* files table */
-.tbl{background:var(--card);border-radius:14px;box-shadow:0 4px 18px rgba(14,39,64,.07);overflow:hidden}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line)}
-th{font-family:MontS,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:#FAFBFC}
-tr:last-child td{border-bottom:0}
-td.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
-th.num{text-align:right}
-.ft{display:inline-block;min-width:44px;text-align:center;font:600 11px/1 system-ui;padding:4px 6px;border-radius:5px;background:var(--mint);color:var(--teal-d);text-transform:uppercase}
-.ft.doc{background:#E8EEF6;color:#3B5B80}.ft.img{background:#FBF0DD;color:#9A6514}
-.folder td{background:#FAFBFC;font-family:MontS,sans-serif;font-size:13px;color:var(--navy)}
-.empty{padding:20px;color:var(--muted)}
-
-footer{color:var(--muted);font-size:13px;padding:28px 0 40px;border-top:1px solid var(--line);margin-top:48px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 16px;
-  border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none}
-.toast.show{opacity:1;transform:translateX(-50%)}
-
-@media (max-width:900px){
-  .player{grid-template-columns:1fr}
-  .side{contain:none}
-  .chs{max-height:260px}
-  .stats{grid-template-columns:repeat(2,1fr)}
-}
-@media (max-width:520px){.wrap{padding:0 16px}.stat .v{font-size:22px}th:nth-child(3),td:nth-child(3){display:none}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-
+.wrap{max-width:1320px;margin:0 auto;padding:0 24px}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .muted{color:var(--muted)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.hacts{display:flex;gap:8px}
-.gatebox{max-width:440px;margin:-56px auto 60px;position:relative;z-index:1;background:#fff;border-radius:16px;padding:28px;box-shadow:0 10px 32px rgba(14,39,64,.12)}
+
+/* header + tabs */
+header{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px rgba(14,39,64,.25)}
+.top{height:var(--hdr);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:40px;height:40px;object-fit:contain}
+.brand .n{font-family:MontX,sans-serif;font-size:17px;letter-spacing:.08em;line-height:1.1}
+.brand .s{font-family:MontS,sans-serif;font-size:11px;letter-spacing:.22em;color:var(--teal);text-transform:uppercase}
+.brand .t{font-family:MontS,sans-serif;font-size:13px;color:#B9CADA;margin-left:14px;padding-left:14px;border-left:1px solid rgba(255,255,255,.18);white-space:nowrap}
+.who{display:flex;align-items:center;gap:10px;font-size:13px;color:#B9CADA;white-space:nowrap}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;height:var(--tabs);align-items:flex-end}
+.tabs::-webkit-scrollbar{display:none}
+.tab{appearance:none;border:0;background:transparent;color:#B9CADA;font:600 14px/1 system-ui,sans-serif;padding:0 16px;height:40px;border-radius:10px 10px 0 0;
+  cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+.tab:hover{color:#fff;background:rgba(255,255,255,.06)}
+.tab[aria-selected=true]{background:var(--bg);color:var(--navy)}
+.tab .c{font-size:11px;background:rgba(255,255,255,.12);border-radius:999px;padding:2px 7px}
+.tab[aria-selected=true] .c{background:#E1E7ED}
+.tab svg{width:13px;height:13px}
+.tab.sp{margin-left:auto}
+
+.btn{appearance:none;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;border-radius:8px;padding:6px 12px;
+  font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--teal);color:var(--teal)}
+.btn.l{border-color:#C9D3DD;color:var(--ink);background:#fff}.btn.l:hover{border-color:var(--teal);color:var(--teal-d)}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff}.btn.p:hover{background:#1AA095;color:#fff}
+.btn.d{color:var(--red);border-color:#E7C3BE;background:#fff}.btn.d:hover{border-color:var(--red)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.card:focus-visible,.tab:focus-visible,.ch:focus-visible,.vi:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+/* panels */
+main{padding:20px 0 28px}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.ph h2{font-size:20px;color:var(--navy)}
+.ph .hint{color:var(--muted);font-size:13px}
+.tag{display:inline-block;font-family:MontS,sans-serif;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  padding:3px 8px;border-radius:999px;background:rgba(31,181,168,.16);color:var(--teal-d)}
+.tag.amber{background:rgba(233,162,59,.18);color:#A86A12}
+.tag.navy{background:#E3EAF2;color:#3B5B80}
+
+/* videos */
+.vlay{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.stage{background:var(--navy);border-radius:16px;overflow:hidden;box-shadow:0 10px 32px rgba(14,39,64,.18);color:#fff}
+.vbox{position:relative;background:#000}
+.vbox video{width:100%;display:block;aspect-ratio:16/9;max-height:calc(100vh - var(--hdr) - var(--tabs) - 170px);background:#000}
+.vload{position:absolute;inset:0;display:grid;place-items:center;background:rgba(14,39,64,.55);color:#fff;font-weight:600;cursor:pointer;text-align:center}
+.vload .bar{width:240px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin:0 auto 10px;overflow:hidden}
+.vload .bar i,.prog i{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}
+.vmeta{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 18px}
+.vmeta h3{font-size:17px;margin-top:6px}
+.vmeta .d{color:#B9CADA;font-size:13px;margin-top:2px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.vside{display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - var(--hdr) - var(--tabs) - 48px)}
+.box{background:#fff;border-radius:14px;box-shadow:0 4px 18px rgba(14,39,64,.07);overflow:hidden}
+.box .bh{font-family:MontS,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:12px 14px 6px}
+.vi{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;
+  padding:8px 12px;cursor:pointer;font:inherit;color:inherit}
+.vi:hover{background:#F4F7FA}
+.vi.on{background:#EAF7F5;border-left-color:var(--teal)}
+.vi .th{aspect-ratio:16/9;border-radius:6px;background:var(--navy) center/cover no-repeat;position:relative}
+.vi .th span{position:absolute;right:4px;bottom:4px;background:rgba(14,39,64,.85);color:#fff;font:600 10.5px/1 system-ui;padding:3px 5px;border-radius:4px}
+.vi b{display:block;font-family:MontS,sans-serif;font-size:13.5px;line-height:1.3;color:var(--navy)}
+.vi small{color:var(--muted);font-size:12px}
+.chbox{flex:1;min-height:120px;display:flex;flex-direction:column}
+.chs{list-style:none;margin:0;padding:0 6px 8px;overflow:auto;flex:1}
+.ch{display:flex;gap:12px;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:6px 10px;border-radius:8px;cursor:pointer;font:13.5px/1.3 system-ui,sans-serif}
+.ch:hover{background:#F4F7FA}
+.ch .t{font-variant-numeric:tabular-nums;color:var(--muted);min-width:40px}
+.ch.on{background:#EAF7F5;color:var(--navy);font-weight:600}.ch.on .t{color:var(--teal-d)}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(166px,1fr));gap:14px}
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.card{background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 4px 18px rgba(14,39,64,.07);cursor:pointer;display:block;width:100%;
+  border:2px solid transparent;transition:transform .15s,box-shadow .15s;text-align:left;padding:0;font:inherit;color:inherit}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(14,39,64,.12)}
+.thumb{position:relative;aspect-ratio:16/9;background:var(--navy) center/cover no-repeat}
+.thumb.doc{aspect-ratio:4/3;background-color:#fff;border-bottom:1px solid var(--line)}
+.thumb .dur{position:absolute;right:8px;top:8px;background:rgba(14,39,64,.85);color:#fff;font:600 11px/1 system-ui;padding:4px 6px;border-radius:5px}
+.prog{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(14,39,64,.15)}
+.card .b{padding:10px 12px 12px}
+.card h3{font-size:14.5px;color:var(--navy);margin-top:6px;line-height:1.3}
+.card p{margin:4px 0 0;color:var(--muted);font-size:12.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .m{margin-top:8px;font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}
+
+/* files */
+.tools{display:flex;gap:10px;align-items:center}
+.inp{font:14px system-ui;padding:8px 12px;border:1px solid #C9D3DD;border-radius:8px;background:#fff;color:var(--ink);width:100%}
+.inp:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+.tbl{background:var(--card);border-radius:14px;box-shadow:0 4px 18px rgba(14,39,64,.07);overflow:auto;max-height:calc(100vh - var(--hdr) - var(--tabs) - 110px)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-family:MontS,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:#FAFBFC;position:sticky;top:0;z-index:1}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.num{color:var(--muted)}
+.ft{display:inline-block;min-width:44px;text-align:center;font:600 11px/1 system-ui;padding:4px 6px;border-radius:5px;background:var(--mint);color:var(--teal-d);text-transform:uppercase}
+.ft.doc{background:#E8EEF6;color:#3B5B80}
+.folder td{background:#FAFBFC;font-family:MontS,sans-serif;font-size:13px;color:var(--navy)}
+
+/* lock boxes */
+.gatebox{max-width:440px;margin:48px auto;background:#fff;border-radius:16px;padding:28px;box-shadow:0 10px 32px rgba(14,39,64,.12)}
 .gatebox h2{font-size:20px;color:var(--navy)}
 .gatebox p{font-size:14px;margin:8px 0 18px}
 .gatebox input[type=password]{width:100%;font:16px system-ui;padding:12px 14px;border:1px solid #C9D3DD;border-radius:10px;margin-bottom:12px}
@@ -127,14 +129,46 @@ footer{color:var(--muted);font-size:13px;padding:28px 0 40px;border-top:1px soli
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);margin:2px 0 16px}
 .go{appearance:none;border:0;background:var(--teal);color:#fff;font:600 15px system-ui;padding:12px 18px;border-radius:10px;cursor:pointer;width:100%}
 .go:hover{background:#1AA095}.go:disabled{opacity:.7;cursor:wait}
-.go.ghost{background:#EEF2F5;color:var(--ink)}
-.err{color:#C0392B;font-size:14px;min-height:20px;margin-top:10px}
-.vbox{position:relative}
-.vload{position:absolute;inset:0;display:grid;place-items:center;background:rgba(14,39,64,.55);color:#fff;font-weight:600;cursor:pointer;text-align:center}
-.vload .bar{width:240px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin:0 auto 10px;overflow:hidden}
-.vload .bar i,.prog i{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}
-.prog{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(14,39,64,.15)}
-button.card{display:block;width:100%}
+.err{color:var(--red);font-size:14px;min-height:20px;margin-top:10px}
+.lockic{width:44px;height:44px;border-radius:12px;background:#EAF7F5;display:grid;place-items:center;margin-bottom:12px}
+
+/* admin */
+.alay{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+.utbl td .nm{font-weight:600;color:var(--navy)}
+.utbl td small{display:block;color:var(--muted);font-size:12.5px}
+.utbl tr.sel td{background:#EAF7F5}
+.utbl tr{cursor:pointer}
+.utbl tr:hover td{background:#F7F9FB}
+.badge{display:inline-block;font:600 10.5px/1 system-ui;padding:4px 7px;border-radius:5px;margin:0 4px 3px 0;background:var(--mint);color:var(--teal-d)}
+.badge.inv{background:#FBF0DD;color:#9A6514}.badge.adm{background:#E8E3F6;color:#5B3FA0}
+.form{padding:16px 18px 18px;display:grid;gap:10px;max-height:calc(100vh - var(--hdr) - var(--tabs) - 48px);overflow:auto}
+.form h3{font-size:16px;color:var(--navy)}
+.form label{font-size:12.5px;color:var(--muted);display:grid;gap:4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acc{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.acc label{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px}
+.pwrow{display:flex;gap:6px}
+.pwrow .inp{font-family:ui-monospace,Menlo,Consolas,monospace}
+.note{font-size:12.5px;color:var(--muted);background:#F7F9FB;border-radius:8px;padding:8px 10px}
+.note.warn{background:#FFF6E8;color:#8A5A12}
+.fbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.gh{margin-top:16px;padding:14px 16px}
+.gh h3{font-size:14px;color:var(--navy);margin-bottom:6px}
+.gh ol{margin:6px 0 10px;padding-left:20px;font-size:13px;color:var(--muted)}
+.ok{color:var(--teal-d)}.bad{color:var(--red)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 16px;
+  border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:20;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{color:var(--muted);font-size:12.5px;padding:10px 0 20px}
+
+@media (max-width:980px){
+  .vlay,.alay{grid-template-columns:1fr}
+  .vside{max-height:none}.chbox{max-height:300px}
+  .brand .t{display:none}
+}
+@media (max-width:560px){.wrap{padding:0 14px}.who span{display:none}th:nth-child(3),td:nth-child(3){display:none}.row2{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -144,26 +178,20 @@ button.card{display:block;width:100%}
       <div class="brand">
         <img src="assets/logo.png" alt="">
         <div><div class="n">UNDERCURRENT</div><div class="s">Marine EV</div></div>
+        <div class="t">Media library</div>
       </div>
-      <div class="hacts" id="hacts" hidden>
-        <button class="btn" id="lock" type="button">Lock</button>
-      </div>
+      <div class="who" id="who" hidden><span id="whoname"></span><button class="btn" id="lock" type="button">Sign out</button></div>
     </div>
-    <div class="hero">
-      <div>
-        <h1>Media library</h1>
-        <p id="sub">Private library. Enter the password to continue.</p>
-      </div>
-    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Library sections" hidden></nav>
   </div>
 </header>
 
-<!-- Lock screen -->
+<!-- Sign-in -->
 <main class="wrap" id="gate">
   <form class="gatebox" id="gform" autocomplete="on">
-    <h2>Enter password</h2>
-    <p class="muted">Everything in this library is encrypted. It unlocks in your browser; the password is never sent anywhere.</p>
-    <input type="text" name="username" value="UnderCurrent Marine Helm media" autocomplete="username" hidden>
+    <h2>Sign in</h2>
+    <p class="muted">Enter the password you were given. Everything in this library is encrypted and unlocks in your browser; your password is never sent anywhere.</p>
+    <input type="text" name="username" value="UnderCurrent Marine EV media" autocomplete="username" hidden>
     <label for="pw" class="sr">Password</label>
     <input id="pw" type="password" autocomplete="current-password" placeholder="Password" required>
     <label class="chk"><input type="checkbox" id="remember"> Keep me signed in on this device</label>
@@ -172,103 +200,113 @@ button.card{display:block;width:100%}
   </form>
 </main>
 
-<!-- Library (shown after unlock) -->
-<main class="wrap" id="lib" hidden>
-  <div class="stats" id="stats"></div>
-
-  <section aria-labelledby="now">
-    <div class="sh"><h2 id="now">Now playing</h2><span class="hint">Pick a chapter to jump straight to it</span></div>
-    <div class="player">
-      <div class="vbox">
-        <video id="vid" controls playsinline preload="metadata"></video>
-        <div class="vload" id="vload" hidden><div><div class="bar"><i id="vbar"></i></div><span id="vmsg">Unlocking video…</span></div></div>
-      </div>
-      <div class="side">
-        <div class="meta">
-          <span class="tag" id="ptag"></span>
-          <h3 id="ptitle"></h3>
-          <div class="d" id="pdesc"></div>
-          <div class="acts">
-            <button class="btn" id="copy" type="button">Copy link</button>
-            <button class="btn" id="dl" type="button">Download</button>
-          </div>
+<!-- Library -->
+<main class="wrap" id="app" hidden>
+  <section role="tabpanel" id="p-videos" aria-labelledby="t-videos" hidden>
+    <div class="vlay">
+      <div class="stage">
+        <div class="vbox">
+          <video id="vid" controls playsinline preload="metadata"></video>
+          <div class="vload" id="vload" hidden><div><div class="bar"><i id="vbar"></i></div><span id="vmsg">Unlocking video…</span></div></div>
         </div>
-        <ol class="chs" id="chs"></ol>
+        <div class="vmeta">
+          <div><span class="tag" id="ptag"></span><h3 id="ptitle"></h3><div class="d" id="pdesc"></div></div>
+          <div class="acts"><button class="btn" id="copy" type="button">Copy link</button><button class="btn" id="dl" type="button">Download</button></div>
+        </div>
+      </div>
+      <div class="vside">
+        <div class="box"><div class="bh">Videos</div><div id="vlist"></div></div>
+        <div class="box chbox"><div class="bh">Chapters</div><ol class="chs" id="chs"></ol></div>
       </div>
     </div>
   </section>
-
-  <section aria-labelledby="vids">
-    <div class="sh"><h2 id="vids">Videos</h2><span class="hint" id="vcount"></span></div>
-    <div class="grid" id="grid"></div>
-  </section>
-
-  <div id="gbefore"></div>
-
-  <section aria-labelledby="docs">
-    <div class="sh"><h2 id="docs">Helm specs and plans</h2><span class="hint" id="dcount"></span></div>
-    <div class="grid docs" id="dgrid"></div>
-  </section>
-
-  <section aria-labelledby="mods">
-    <div class="sh"><h2 id="mods">3D models</h2><span class="hint">Opens in a new tab · drag to turn, pinch or scroll to zoom</span></div>
-    <div class="grid" id="mgrid"></div>
-  </section>
-
-  <div id="gafter"></div>
-
-  <section aria-labelledby="files">
-    <div class="sh"><h2 id="files">All files</h2><span class="hint" id="fhint"></span></div>
+  <div id="docpanels"></div>
+  <section role="tabpanel" id="p-files" aria-labelledby="t-files" hidden>
+    <div class="ph"><h2>All files</h2><div class="tools"><input class="inp" id="ffind" type="search" placeholder="Filter files" style="width:240px"><span class="hint" id="fhint"></span></div></div>
     <div class="tbl"><table><thead><tr><th>Name</th><th>Type</th><th class="num">Size</th></tr></thead><tbody id="ftable"></tbody></table></div>
   </section>
+  <section role="tabpanel" id="p-investor" aria-labelledby="t-investor" hidden>
+    <form class="gatebox" id="iform" autocomplete="off">
+      <div class="lockic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F7A7A" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+      <h2>Investor library</h2>
+      <p class="muted">The business plan, partner deck and supporting documents need investor access. Enter a password that includes it.</p>
+      <label for="ipw" class="sr">Investor password</label>
+      <input id="ipw" type="password" autocomplete="off" placeholder="Investor password" required>
+      <button class="go" id="igo" type="submit">Unlock investor library</button>
+      <div class="err" id="ierr" role="alert"></div>
+    </form>
+    <div id="ibody" hidden></div>
+  </section>
+  <section role="tabpanel" id="p-admin" aria-labelledby="t-admin" hidden>
+    <div class="ph"><h2>People and passwords</h2><div class="tools"><input class="inp" id="ufind" type="search" placeholder="Search people" style="width:220px"><button class="btn p" id="uadd" type="button">+ Add person</button></div></div>
+    <div class="alay">
+      <div>
+        <div class="tbl"><table class="utbl"><thead><tr><th>Person</th><th>Contact</th><th>Access</th><th>Added</th></tr></thead><tbody id="utable"></tbody></table></div>
+        <div class="box gh" id="ghbox"></div>
+      </div>
+      <div class="box"><form class="form" id="uform" autocomplete="off"></form></div>
+    </div>
+  </section>
+  <footer>UnderCurrent Marine EV · Bradenton, Florida · Specifications shown are design targets.</footer>
 </main>
-
-
-<footer><div class="wrap">UnderCurrent Marine EV · Bradenton, Florida · Specifications shown are design targets.</div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mmss = t => { t = Math.floor(t); const h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = t%60;
   return (h ? h + ":" + String(m).padStart(2,"0") : m) + ":" + String(s).padStart(2,"0"); };
 const mb = b => b >= 1e6 ? (b/1e6).toFixed(b >= 1e8 ? 0 : 1) + " MB" : b >= 1e3 ? Math.round(b/1e3) + " KB" : b + " B";
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const b64e = u => btoa(String.fromCharCode(...new Uint8Array(u)));
-const te = new TextEncoder();
-const STORE = "ucm-media-key";   // where "Keep me signed in" keeps this library's key
-let KEY = null, CAT = null, cur = null;
-const urls = {};   // id -> decrypted object URL
-
-// ---------- crypto ----------
-async function kek(password, salt, iter) {
-  const base = await crypto.subtle.importKey("raw", te.encode(password), "PBKDF2", false, ["deriveKey"]);
-  return crypto.subtle.deriveKey({name: "PBKDF2", hash: "SHA-256", salt, iterations: iter}, base, {name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"]);
-}
-async function unwrap(kj, password) {
-  const k = await kek(password, b64d(kj.salt), kj.iter);
-  const raw = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64d(kj.iv), additionalData: te.encode("ucm-key")}, k, b64d(kj.wrapped));
-  return new Uint8Array(raw);
-}
-const useKey = raw => crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+const b64e = u => { u = new Uint8Array(u); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
+const hex = u => [...u].map(x => x.toString(16).padStart(2, "0")).join("");
+const te = new TextEncoder(), td = new TextDecoder();
+const STORE = "ucm-session-v2";
+const SITE_URL = location.href.split("#")[0];
 const CH = 4 * 1024 * 1024;
-async function decChunk(buf, id, i, last) {
-  return crypto.subtle.decrypt({name: "AES-GCM", iv: buf.subarray(0, 12), additionalData: te.encode(`${id}:${i}:${last ? 1 : 0}`)}, KEY, buf.subarray(12));
+
+// ---------- access model ----------
+// access.json is public. Each person's password derives (PBKDF2-SHA256, 600k) 48 bytes: the first 16 are a lookup tag,
+// the last 32 unwrap that person's entry, which holds the content keys their access allows (media, investor, admin).
+// users.bin, readable only with the admin key, holds names, contact details and passwords for the Admin tab.
+let ACCESS = null, S = null;               // S = session: {tag, name, uid, raw:{media,investor,admin}, keys:{...CryptoKey}}
+let CAT = null, ICAT = null, cur = null;
+const urls = {};
+
+async function derive(password) {
+  const base = await crypto.subtle.importKey("raw", te.encode(password.normalize("NFC")), "PBKDF2", false, ["deriveBits"]);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt: b64d(ACCESS.salt), iterations: ACCESS.iter}, base, 384));
+  return {tag: hex(bits.subarray(0, 16)), kek: bits.slice(16, 48)};
+}
+async function openEntry(tag, kekRaw) {
+  const e = ACCESS.entries[tag];
+  if (!e) { const err = new Error("nope"); err.name = "OperationError"; throw err; }
+  const k = await crypto.subtle.importKey("raw", kekRaw, "AES-GCM", false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64d(e.iv), additionalData: te.encode("ucm-access:" + tag)}, k, b64d(e.ct));
+  return JSON.parse(td.decode(pt));
+}
+const aesKey = (raw, uses = ["decrypt"]) => crypto.subtle.importKey("raw", raw, "AES-GCM", false, uses);
+async function decChunk(buf, id, i, last, key) {
+  return crypto.subtle.decrypt({name: "AES-GCM", iv: buf.subarray(0, 12), additionalData: te.encode(`${id}:${i}:${last ? 1 : 0}`)}, key, buf.subarray(12));
+}
+async function encSmall(data, id, key) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name: "AES-GCM", iv, additionalData: te.encode(`${id}:0:1`)}, key, data));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return out;
 }
 // Download an encrypted file and decrypt it chunk by chunk as it arrives. size = plaintext size.
-async function fetchDec(path, id, size, onp) {
+async function fetchDec(path, id, size, key, onp) {
   const r = await fetch(path, {cache: "no-cache"});
   if (!r.ok) throw new Error("Could not load the file (" + r.status + ")");
   const n = Math.max(1, Math.ceil(size / CH)), parts = [];
-  const total = size + n * 28; let got = 0, i = 0;
-  let buf = new Uint8Array(0);
+  const total = size + n * 28; let got = 0, i = 0, buf = new Uint8Array(0);
   const reader = r.body.getReader();
   const take = async final => {
     while (i < n) {
       const need = i === n - 1 ? (size - i * CH) + 28 : CH + 28;
       if (buf.length < need) break;
-      parts.push(await decChunk(buf.subarray(0, need), id, i, i === n - 1));
+      parts.push(await decChunk(buf.subarray(0, need), id, i, i === n - 1, key));
       buf = buf.slice(need); i++;
     }
     if (final && i < n) throw new Error("The file is incomplete");
@@ -283,106 +321,186 @@ async function fetchDec(path, id, size, onp) {
   await take(true);
   return parts;
 }
+async function loadCatalog(path, key) {
+  const r = await fetch(path, {cache: "no-cache"});
+  if (!r.ok) throw new Error("Could not load the catalog (" + r.status + ")");
+  const buf = new Uint8Array(await r.arrayBuffer());
+  return JSON.parse(td.decode(await decChunk(buf, "catalog", 0, true, key)));
+}
 
-// ---------- unlock ----------
+// ---------- sign in ----------
 async function start() {
   if (!(window.crypto && crypto.subtle)) { $("#gform").innerHTML = `<h2>Can't unlock here</h2><p class="muted">This page must be opened over https. Use the https:// link.</p>`; return; }
-  let kj;
-  try { const r = await fetch("key.json", {cache: "no-cache"}); if (!r.ok) throw 0; kj = await r.json(); }
-  catch { $("#gform").innerHTML = `<h2>Not set up yet</h2><p class="muted">This library has no password yet. Ask its owner to finish setup.</p>`; return; }
+  try { const r = await fetch("access.json", {cache: "no-cache"}); if (!r.ok) throw 0; ACCESS = await r.json(); }
+  catch { $("#gform").innerHTML = `<h2>Not set up yet</h2><p class="muted">This library has no passwords yet. Ask its owner to finish setup.</p>`; return; }
+  localStorage.removeItem("ucm-media-key"); sessionStorage.removeItem("ucm-media-key");   // keys kept by the old page
   const saved = localStorage.getItem(STORE) || sessionStorage.getItem(STORE);
-  if (saved) { try { await open_(b64d(saved)); return; } catch { forget(); } }
+  if (saved) {
+    try { const s = JSON.parse(saved); await signIn(s.tag, b64d(s.kek)); return; }
+    catch { forget(); $("#gerr").textContent = "Please sign in again."; }
+  }
   $("#pw").focus();
   $("#gform").onsubmit = async e => {
     e.preventDefault();
     const btn = $("#gobtn"); btn.disabled = true; btn.textContent = "Unlocking…"; $("#gerr").textContent = "";
     try {
-      const raw = await unwrap(kj, $("#pw").value);
-      (($("#remember").checked) ? localStorage : sessionStorage).setItem(STORE, b64e(raw));
-      await open_(raw);
+      const {tag, kek} = await derive($("#pw").value);
+      await signIn(tag, kek);
+      ($("#remember").checked ? localStorage : sessionStorage).setItem(STORE, JSON.stringify({tag, kek: b64e(kek)}));
     } catch (err) {
       $("#gerr").textContent = err && err.name === "OperationError" ? "That password isn't right." : "Couldn't unlock: " + (err.message || err);
       btn.disabled = false; btn.textContent = "Unlock"; $("#pw").select();
     }
   };
 }
-function forget() { localStorage.removeItem(STORE); sessionStorage.removeItem(STORE); }
-async function open_(raw) {
-  KEY = await useKey(raw);
-  const r = await fetch("catalog.bin", {cache: "no-cache"});
-  const buf = new Uint8Array(await r.arrayBuffer());
-  CAT = JSON.parse(new TextDecoder().decode(await decChunk(buf, "catalog", 0, true)));
-  $("#gate").hidden = true; $("#lib").hidden = false; $("#hacts").hidden = false;
-  $("#sub").textContent = "Videos, customer documents, Helm specs, 3D models and logos for UnderCurrent Marine EV.";
-  render();
+function forget() { localStorage.removeItem(STORE); sessionStorage.removeItem(STORE); sessionStorage.removeItem(STORE + "-inv"); }
+async function signIn(tag, kek) {
+  const p = await openEntry(tag, kek);
+  S = {tag, uid: p.uid, name: p.name, raw: p.keys, keys: {}};
+  for (const k of ["media", "investor", "admin"]) if (p.keys[k]) S.keys[k] = await aesKey(b64d(p.keys[k]));
+  if (!S.keys.media) throw new Error("This password has no library access.");
+  CAT = await loadCatalog("catalog.bin", S.keys.media);
+  const inv = sessionStorage.getItem(STORE + "-inv");   // investor access unlocked earlier this session with another password
+  if (!S.keys.investor && inv) { try { const q = JSON.parse(inv); const p2 = await openEntry(q.tag, b64d(q.kek)); if (p2.keys.investor) S.keys.investor = await aesKey(b64d(p2.keys.investor)); } catch {} }
+  if (S.keys.investor) await openInvestor();
+  $("#gate").hidden = true; $("#app").hidden = false; $("#tabs").hidden = false; $("#who").hidden = false;
+  $("#whoname").textContent = S.name ? "Signed in as " + S.name : "";
+  build();
 }
 $("#lock").onclick = () => { forget(); location.hash = ""; location.reload(); };
 
-// ---------- library ----------
-function render() {
-  const V = CAT.videos, D = CAT.docs, M = CAT.models;
-  const fmt = new Date(CAT.updated + "T12:00:00").toLocaleDateString(undefined, {month: "short", day: "numeric", year: "numeric"});
-  const show = (sel, on) => { $(sel).closest("section").hidden = !on; };
-  show("#now", V.length); show("#vids", V.length); show("#docs", D.length); show("#mods", M.length);
-  $("#stats").innerHTML = [V.length && ["Videos", V.length], V.length && ["Total runtime", mmss(V.reduce((a, v) => a + v.duration, 0))], ["Documents", D.length + GI().filter(x => x.mime !== "application/zip").length], M.length && ["3D models", M.length], ["Last updated", fmt]]
-    .filter(Boolean).map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join("");
-  $("#vcount").textContent = `${V.length} videos · ${mb(V.reduce((a, v) => a + v.size, 0))}`;
-  $("#dcount").textContent = `${D.length} PDFs · ${D.reduce((a, d) => a + d.pages, 0)} pages · opens in a new tab`;
-  $("#grid").innerHTML = V.map(v => `
-    <button class="card" type="button" data-id="${v.id}" aria-label="Play ${esc(v.title)}">
-      <div class="thumb" style="background-image:url('${v.thumb}')">
-        <div class="play"><span><svg width="20" height="22" viewBox="0 0 20 22"><path d="M2 1.5v19L19 11z" fill="#fff"/></svg></span></div>
-        <span class="dur">${mmss(v.duration)}</span>
-      </div>
-      <div class="b"><span class="tag ${v.tagClass}">${esc(v.tag)}</span><h3>${esc(v.title)}</h3><p>${esc(v.desc)}</p>
-        <div class="m"><span>${v.vertical ? "Vertical" : v.chapters.length + " chapters"}</span><span>${mb(v.size)}</span><span>MP4</span></div></div>
-    </button>`).join("");
-  const tile = (m, kind) => `
+// ---------- tabs ----------
+const LOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>`;
+let TABS = [];
+const GI = c => (c && c.groups || []).flatMap(g => g.items);
+function build() {
+  const G = CAT.groups || [], grp = k => G.find(g => g.key === k);
+  // attach where each file lives and which key opens it
+  for (const it of [...CAT.videos, ...CAT.docs, ...CAT.models, ...GI(CAT)]) { it._key = S.keys.media; it._path = it.enc; }
+  const docTabs = [
+    {id: "specs", label: "Technical documents", title: "Helm specs and build plans", items: CAT.docs, kind: "doc",
+     hint: () => `${CAT.docs.length} PDFs · ${CAT.docs.reduce((a, d) => a + (d.pages || 0), 0)} pages · open in a new tab`},
+    grp("customer") && {id: "customers", label: "Customer documents", title: "Customer documents", items: grp("customer").items, kind: "doc",
+     hint: () => "PDFs open in a new tab · spreadsheets download"},
+    {id: "models", label: "3D models", title: "Interactive 3D models", items: CAT.models, kind: "model",
+     hint: () => "Open in a new tab · drag to turn, pinch or scroll to zoom"},
+    grp("brand") && {id: "brand", label: "Logos and brand", title: "Logos and brand", items: grp("brand").items, kind: "doc",
+     hint: () => "The logo sheet opens in a new tab · the logo pack downloads as a zip"},
+  ].filter(Boolean);
+  TABS = [{id: "videos", label: "Videos", n: CAT.videos.length}, ...docTabs.map(t => ({id: t.id, label: t.label, n: t.items.length})),
+          {id: "files", label: "All files"}, {id: "investor", label: "Investor", lock: true}];
+  if (S.keys.admin) TABS.push({id: "admin", label: "Admin", sp: true});
+  drawTabs();
+  $("#docpanels").innerHTML = docTabs.map(t => `
+  <section role="tabpanel" id="p-${t.id}" aria-labelledby="t-${t.id}" hidden>
+    <div class="ph"><h2>${esc(t.title)}</h2><span class="hint">${esc(t.hint())}</span></div>
+    <div class="grid${t.kind === "model" ? " wide" : ""}">${t.items.map(d => tile(d, t.kind)).join("")}</div>
+  </section>`).join("");
+  $("#vlist").innerHTML = CAT.videos.map(v => `
+    <button class="vi" type="button" data-id="${v.id}"><div class="th" style="background-image:url('${v.thumb}')"><span>${mmss(v.duration)}</span></div>
+      <div><span class="tag ${v.tagClass}">${esc(v.tag)}</span><b>${esc(v.title)}</b><small>${v.vertical ? "Vertical" : v.chapters.length + " chapters"} · ${mb(v.size)}</small></div></button>`).join("");
+  drawFiles(); drawInvestor();
+  route(true);
+}
+function drawTabs() {
+  $("#tabs").innerHTML = TABS.map(t => `<button class="tab${t.sp ? " sp" : ""}" role="tab" id="t-${t.id}" aria-controls="p-${t.id}" data-tab="${t.id}" aria-selected="false">${t.lock && !S.keys.investor ? LOCK : ""}${esc(t.label)}${t.n ? ` <span class="c">${t.n}</span>` : ""}</button>`).join("");
+}
+const tile = (m, kind) => `
     <button class="card" type="button" data-open="${m.id}">
-      <div class="thumb ${kind}" style="background-image:url('${m.thumb}')">${m.pages ? `<span class="dur">${m.pages} ${m.pages === 1 ? "page" : "pages"}</span>` : ""}<div class="prog" hidden><i></i></div></div>
+      <div class="thumb ${kind === "model" ? "" : "doc"}" style="background-image:url('${m.thumb}')">${m.pages ? `<span class="dur">${m.pages} ${m.pages === 1 ? "page" : "pages"}</span>` : ""}<div class="prog" hidden><i></i></div></div>
       <div class="b"><span class="tag ${kind === "doc" ? "amber" : ""}">${esc(m.tag)}</span><h3>${esc(m.title)}</h3><p>${esc(m.desc)}</p>
-        <div class="m"><span>${kind === "model" ? "Interactive 3D" : ftype(m.name)}</span><span>${mb(m.size)}</span><span>${m.dl ? "Download ↓" : "Opens in new tab ↗"}</span></div></div>
+        <div class="m"><span>${kind === "model" ? "Interactive 3D" : ftype(m.name)}</span><span>${mb(m.size)}</span><span>${m.dl ? "Download ↓" : "Opens ↗"}</span></div></div>
     </button>`;
-  $("#dgrid").innerHTML = D.map(d => tile(d, "doc")).join("");
-  $("#mgrid").innerHTML = M.map(m => tile(m, "model")).join("");
-  const sect = g => `
-  <section aria-labelledby="g-${g.key}">
-    <div class="sh"><h2 id="g-${g.key}">${esc(g.title)}</h2><span class="hint">${g.items.length} files · PDFs open in a new tab, spreadsheets and zips download</span></div>
-    <div class="grid docs">${g.items.map(d => tile(d, "doc")).join("")}</div>
-  </section>`;
-  const G = CAT.groups || [];
-  $("#gbefore").innerHTML = G.filter(g => g.where === "before").map(sect).join("");
-  $("#gafter").innerHTML = G.filter(g => g.where !== "before").map(sect).join("");
-  const rows = [["videos", V], ...G.filter(g => g.where === "before").map(g => [g.key, g.items]), ["docs", D], ["models", M], ...G.filter(g => g.where !== "before").map(g => [g.key, g.items])].filter(([, list]) => list.length).map(([f, list]) =>
-    `<tr class="folder"><td colspan="3">📁 ${f}/</td></tr>` + list.map(x => {
+const ftype = n => ({pdf: "PDF", xlsx: "Excel", zip: "Zip"})[n.split(".").pop().toLowerCase()] || "File";
+let curTab = null;
+function showTab(id, push = true) {
+  if (!TABS.find(t => t.id === id)) id = "videos";
+  curTab = id;
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === id));
+  document.querySelectorAll("[role=tabpanel]").forEach(p => p.hidden = p.id !== "p-" + id);
+  if (id !== "videos" && !vid.paused) vid.pause();
+  if (id === "admin") openAdmin();
+  if (id === "investor" && !S.keys.investor) setTimeout(() => $("#ipw").focus(), 0);
+  if (push) history.replaceState(null, "", "#" + id);
+  scrollTo(0, 0);
+}
+$("#tabs").onclick = e => { const b = e.target.closest(".tab"); if (b) showTab(b.dataset.tab); };
+$("#tabs").onkeydown = e => {
+  if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  const i = TABS.findIndex(t => t.id === curTab), n = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
+  showTab(n.id); $("#t-" + n.id).focus();
+};
+// Links: #videos, #specs … tab ids; #watch=<video>&t=<seconds> for a video; old links (#customer, #overview&t=30) still play the video.
+function route(first) {
+  const h = location.hash.slice(1), p = new URLSearchParams(h);
+  const vidId = p.get("watch") || (CAT.videos.find(v => v.id === h.split("&")[0]) && h.split("&")[0]);
+  if (vidId && CAT.videos.find(v => v.id === vidId)) { showTab("videos", false); load(vidId, +(p.get("t") || 0), true); return; }
+  showTab(h && TABS.find(t => t.id === h) ? h : "videos", !first || !!h);
+  if (!cur) load(CAT.videos[0].id, 0, false);
+}
+addEventListener("hashchange", () => { if (S) route(false); });
+
+// ---------- files ----------
+function drawFiles() {
+  const G = CAT.groups || [], IG = ICAT ? ICAT.groups : [];
+  const sets = [["videos", CAT.videos], ...G.filter(g => g.where === "before").map(g => [g.key, g.items]), ["docs", CAT.docs], ["models", CAT.models],
+                ...G.filter(g => g.where !== "before").map(g => [g.key, g.items]), ...IG.map(g => ["investor", g.items])].filter(([, l]) => l.length);
+  const q = ($("#ffind").value || "").trim().toLowerCase();
+  let count = 0;
+  $("#ftable").innerHTML = sets.map(([f, list]) => {
+    const l = list.filter(x => !q || (x.name + " " + x.title).toLowerCase().includes(q)); count += l.length;
+    return l.length ? `<tr class="folder"><td colspan="3">📁 ${f}/</td></tr>` + l.map(x => {
       const e = x.name.split(".").pop().toLowerCase(), [k, c] = e === "mp4" ? ["video", ""] : e === "html" ? ["3D", ""] : [e === "xlsx" ? "excel" : e, "doc"];
       return `<tr><td><a href="#" data-${f === "videos" ? "id" : "open"}="${x.id}">${esc(x.name)}</a></td><td><span class="ft ${c}">${k}</span></td><td class="num">${mb(x.size)}</td></tr>`;
-    }).join("")).join("");
-  $("#ftable").innerHTML = rows;
-  $("#fhint").textContent = `${V.length + D.length + M.length + GI().length} files`;
-  if (!V.length) return;
-  const h = hashParams();
-  load(h.id && V.find(v => v.id === h.id) ? h.id : V[0].id, h.t, !!h.id);
+    }).join("") : "";
+  }).join("") || `<tr><td colspan="3" class="muted">No files match.</td></tr>`;
+  $("#fhint").textContent = `${count} files`;
 }
-const GI = () => (CAT.groups || []).flatMap(g => g.items);
-const all = () => [...CAT.videos, ...CAT.docs, ...CAT.models, ...GI()];
-const ftype = n => ({pdf: "PDF", xlsx: "Excel", zip: "Zip"})[n.split(".").pop().toLowerCase()] || "File";
-function hashParams() { const p = new URLSearchParams(location.hash.slice(1).replace(/^([^&=]+)(&|$)/, "id=$1$2")); return {id: p.get("id"), t: +(p.get("t") || 0)}; }
+$("#ffind").oninput = drawFiles;
 
+// ---------- investor ----------
+async function openInvestor() {
+  ICAT = await loadCatalog("investors/catalog.bin", S.keys.investor);
+  for (const it of GI(ICAT)) { it._key = S.keys.investor; it._path = "investors/" + it.enc; }
+}
+function drawInvestor() {
+  const locked = !S.keys.investor || !ICAT;
+  $("#iform").hidden = !locked; $("#ibody").hidden = locked;
+  if (locked) return;
+  $("#ibody").innerHTML = ICAT.groups.map(g => `
+    <div class="ph"><h2>${esc(g.title)}</h2><span class="hint">${g.items.length} files · PDFs open in a new tab · the spreadsheet downloads</span></div>
+    <div class="grid">${g.items.map(d => tile(d, "doc")).join("")}</div>`).join("");
+}
+$("#iform").onsubmit = async e => {
+  e.preventDefault();
+  const btn = $("#igo"); btn.disabled = true; btn.textContent = "Unlocking…"; $("#ierr").textContent = "";
+  try {
+    const {tag, kek} = await derive($("#ipw").value);
+    const p = await openEntry(tag, kek);
+    if (!p.keys.investor) throw new Error("That password doesn't include investor access.");
+    S.keys.investor = await aesKey(b64d(p.keys.investor));
+    await openInvestor();
+    sessionStorage.setItem(STORE + "-inv", JSON.stringify({tag, kek: b64e(kek)}));
+    $("#ipw").value = ""; drawTabs(); drawInvestor(); drawFiles(); showTab("investor");
+  } catch (err) {
+    $("#ierr").textContent = err && err.name === "OperationError" ? "That password isn't right." : (err.message || String(err));
+  } finally { btn.disabled = false; btn.textContent = "Unlock investor library"; }
+};
+
+// ---------- open / download ----------
+const all = () => [...CAT.videos, ...CAT.docs, ...CAT.models, ...GI(CAT), ...GI(ICAT)];
 document.addEventListener("click", e => {
   const c = e.target.closest("[data-id]");
-  if (c && $("#lib").contains(c)) { e.preventDefault(); load(c.dataset.id, 0, true); $("#now").scrollIntoView({behavior: "smooth"}); return; }
+  if (c && $("#app").contains(c)) { e.preventDefault(); showTab("videos", false); load(c.dataset.id, 0, true); return; }
   const o = e.target.closest("[data-open]");
   if (o) { e.preventDefault(); openItem(o.dataset.open, o); }
 });
-
 async function getURL(item, onp) {
   if (urls[item.id]) return urls[item.id];
-  const parts = await fetchDec(item.enc, item.id, item.size, onp);
+  const parts = await fetchDec(item._path, item.id, item.size, item._key, onp);
   return urls[item.id] = URL.createObjectURL(new Blob(parts, {type: item.mime}));
 }
-
-// PDFs and 3D views open in a new tab. The tab is opened at once (so it isn't blocked), then pointed at the decrypted file.
+// PDFs and 3D views open in a new tab (opened at once so it isn't blocked, then pointed at the decrypted file).
 async function openItem(id, el) {
   const item = all().find(x => x.id === id);
   if (item.dl) return downloadItem(item, el);
@@ -397,49 +515,45 @@ async function openItem(id, el) {
   } catch (err) { if (w) w.close(); toast("Couldn't open: " + (err.message || err)); }
   finally { if (pr) pr.hidden = true; }
 }
-
 // Spreadsheets and zips can't show in a tab: decrypt, then save with the original file name.
 async function downloadItem(item, el) {
   const pr = el && el.querySelector(".prog");
   if (pr) { pr.hidden = false; pr.firstElementChild.style.width = "0%"; }
   toast("Preparing " + item.name + "…");
-  try {
-    const u = await getURL(item, p => pr && (pr.firstElementChild.style.width = (p * 100).toFixed(0) + "%"));
-    const a = document.createElement("a"); a.href = u; a.download = item.name; document.body.appendChild(a); a.click(); a.remove();
-  } catch (err) { toast("Couldn't download: " + (err.message || err)); }
+  try { saveURL(await getURL(item, p => pr && (pr.firstElementChild.style.width = (p * 100).toFixed(0) + "%")), item.name); }
+  catch (err) { toast("Couldn't download: " + (err.message || err)); }
   finally { if (pr) pr.hidden = true; }
 }
+function saveURL(u, name) { const a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
 
-let loadTok = 0;
+// ---------- video player ----------
+const vid = $("#vid");
+let loadTok = 0, pendingPlay = null;
 async function load(id, t = 0, play = false) {
   const v = CAT.videos.find(x => x.id === id) || CAT.videos[0], tok = ++loadTok;
   cur = v;
   $("#ptag").textContent = v.tag; $("#ptag").className = "tag " + v.tagClass;
   $("#ptitle").textContent = v.title;
   $("#pdesc").textContent = `${mmss(v.duration)} · ${v.vertical ? "vertical video" : v.chapters.length + " chapters"} · ${mb(v.size)}`;
-  $("#chs").innerHTML = `<li class="lab">Chapters</li>` + v.chapters.map(([s, n]) =>
-    `<li><button class="ch" type="button" data-t="${s}"><span class="t">${mmss(s)}</span><span>${esc(n)}</span></button></li>`).join("");
-  document.querySelectorAll("#grid .card").forEach(c => c.classList.toggle("on", c.dataset.id === v.id));
-  history.replaceState(null, "", "#" + v.id + (t ? "&t=" + Math.floor(t) : ""));
+  $("#chs").innerHTML = v.chapters.map(([s, n]) => `<li><button class="ch" type="button" data-t="${s}"><span class="t">${mmss(s)}</span><span>${esc(n)}</span></button></li>`).join("");
+  document.querySelectorAll(".vi").forEach(c => c.classList.toggle("on", c.dataset.id === v.id));
+  if (play) history.replaceState(null, "", "#watch=" + v.id + (t ? "&t=" + Math.floor(t) : ""));
   vid.removeAttribute("src"); vid.load(); vid.poster = v.thumb;
-  if (!play && !urls[v.id]) { showLoad(false); $("#vload").hidden = false; $("#vmsg").textContent = "Press play to unlock this video"; $("#vbar").parentElement.hidden = true; pendingPlay = {id: v.id, t}; return; }
+  if (!play && !urls[v.id]) { $("#vload").hidden = false; $("#vmsg").textContent = "Press to unlock and play"; $("#vbar").parentElement.hidden = true; pendingPlay = {id: v.id, t}; return; }
   await playVideo(v, t, tok);
 }
-let pendingPlay = null;
-function showLoad(on) { $("#vload").hidden = !on; $("#vbar").parentElement.hidden = false; }
 $("#vload").onclick = () => { if (pendingPlay && cur && pendingPlay.id === cur.id) { const p = pendingPlay; pendingPlay = null; playVideo(cur, p.t, loadTok); } };
 async function playVideo(v, t, tok) {
   pendingPlay = null;
-  showLoad(true); $("#vmsg").textContent = "Unlocking video… 0%"; $("#vbar").style.width = "0%";
+  $("#vload").hidden = false; $("#vbar").parentElement.hidden = false; $("#vmsg").textContent = "Unlocking video… 0%"; $("#vbar").style.width = "0%";
   try {
     const u = await getURL(v, p => { if (tok === loadTok) { $("#vbar").style.width = (p * 100).toFixed(0) + "%"; $("#vmsg").textContent = `Unlocking video… ${(p * 100).toFixed(0)}%`; } });
     if (tok !== loadTok) return;
-    showLoad(false);
+    $("#vload").hidden = true;
     vid.src = u;
     vid.addEventListener("loadedmetadata", () => { if (t) vid.currentTime = t; vid.play().catch(() => {}); }, {once: true});
   } catch (err) { $("#vmsg").textContent = "Couldn't load the video: " + (err.message || err); }
 }
-const vid = $("#vid");
 $("#chs").onclick = e => { const b = e.target.closest(".ch"); if (!b) return;
   if (urls[cur.id] && vid.src) { vid.currentTime = +b.dataset.t; vid.play().catch(() => {}); } else playVideo(cur, +b.dataset.t, loadTok); };
 vid.addEventListener("timeupdate", () => {
@@ -448,18 +562,193 @@ vid.addEventListener("timeupdate", () => {
   document.querySelectorAll(".ch").forEach((b, i) => b.classList.toggle("on", i === k));
 });
 $("#copy").onclick = async () => {
-  const u = location.href.split("#")[0] + "#" + cur.id + (vid.currentTime > 1 ? "&t=" + Math.floor(vid.currentTime) : "");
+  const u = SITE_URL + "#watch=" + cur.id + (vid.currentTime > 1 ? "&t=" + Math.floor(vid.currentTime) : "");
   try { await navigator.clipboard.writeText(u); toast("Link copied" + (vid.currentTime > 1 ? " at " + mmss(vid.currentTime) : "")); }
   catch { prompt("Copy this link:", u); }
 };
 $("#dl").onclick = async () => {
   toast("Preparing download…");
-  try { const u = await getURL(cur); const a = document.createElement("a"); a.href = u; a.download = cur.name; a.click(); }
-  catch (err) { toast("Couldn't download: " + (err.message || err)); }
+  try { saveURL(await getURL(cur), cur.name); } catch (err) { toast("Couldn't download: " + (err.message || err)); }
 };
-addEventListener("hashchange", () => { if (!CAT) return; const h = hashParams(); if (h.id && (!cur || h.id !== cur.id) && CAT.videos.find(v => v.id === h.id)) load(h.id, h.t, true); });
-function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); }
+function toast(m, ms = 2600) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), ms); }
 
+// ---------- admin ----------
+// Changes are saved by committing access.json and users.bin to the GitHub repo with a token kept (encrypted) in users.bin.
+let DIR = null, sel = null, adminKey = null, busy = false;
+const WORDS = "anchor harbor tide compass lantern keel rudder mast cabin marina breeze channel island beacon cove dock helm hull jetty ketch ladder ledger magnet meadow mango marble meteor mirror morning motor needle nickel north ocean olive orbit otter paddle palm parcel pepper pilot pine planet plume pocket polar prairie prism pulse quartz radar raven reef ribbon ridge river robin rocket saddle sail salt sand satin season shell shore silver slate sonar spark spruce summit sunset swan tango thunder timber topaz tower trail tulip tundra valley velvet violet voyage walnut whale willow window winter wren yacht zephyr amber arrow atlas autumn bamboo basil birch bison blossom bramble bridge bronze cactus canyon cedar cobalt comet copper coral cricket crystal cypress delta desert ember falcon fern fjord flint forest fossil garnet glacier granite gravel harvest hazel heron horizon indigo iris ivory jasmine juniper kayak kestrel lagoon lark lemon lily lotus maple marsh meridian mesa mint monsoon mosaic nectar nova onyx opal orchid osprey pebble pelican pearl quill rapids sapphire sequoia sierra solstice sparrow sterling tamarind thistle tidal topsail tropic umber vista wharf wicker".split(" ");
+const genPw = () => Array.from(crypto.getRandomValues(new Uint32Array(5)), x => WORDS[x % WORDS.length]).join(" ");
+const today = () => new Date().toISOString().slice(0, 10);
+const GHD = {owner: "CavinONeal", repo: "UCM-Demo", branch: "main"};
+
+async function openAdmin() {
+  if (DIR) return drawAdmin();
+  $("#utable").innerHTML = `<tr><td colspan="4" class="muted">Loading…</td></tr>`;
+  try {
+    adminKey = await aesKey(b64d(S.raw.admin), ["encrypt", "decrypt"]);
+    const r = await fetch("users.bin", {cache: "no-cache"}); if (!r.ok) throw new Error("users.bin " + r.status);
+    DIR = JSON.parse(td.decode(await decChunk(new Uint8Array(await r.arrayBuffer()), "users", 0, true, adminKey)));
+    if (DIR.github && DIR.github.token) { try { await refreshFromGitHub(); } catch {} }
+    drawAdmin();
+  } catch (err) { $("#utable").innerHTML = `<tr><td colspan="4" class="bad">Couldn't open the people list: ${esc(err.message || err)}</td></tr>`; }
+}
+const accBadges = a => `<span class="badge">Media</span>${a.investor ? `<span class="badge inv">Investor</span>` : ""}${a.admin ? `<span class="badge adm">Admin</span>` : ""}`;
+function drawAdmin() {
+  const q = ($("#ufind").value || "").trim().toLowerCase();
+  const list = DIR.users.filter(u => !q || [u.name, u.email, u.phone, u.company, u.notes].join(" ").toLowerCase().includes(q));
+  $("#utable").innerHTML = list.map(u => `<tr data-uid="${u.uid}" class="${sel && sel.uid === u.uid ? "sel" : ""}">
+    <td><div class="nm">${esc(u.name)}${u.uid === S.uid ? ` <span class="muted" style="font-weight:400">(you)</span>` : ""}</div><small>${esc(u.company || "")}</small></td>
+    <td>${esc(u.email || "")}<small>${esc(u.phone || "")}</small></td>
+    <td>${accBadges(u.access)}</td><td class="muted" style="white-space:nowrap">${esc(u.created || "")}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">No one matches.</td></tr>`;
+  drawForm(); drawGitHub();
+}
+$("#ufind").oninput = () => drawAdmin();
+$("#utable").onclick = e => { const tr = e.target.closest("tr[data-uid]"); if (!tr) return; sel = DIR.users.find(u => u.uid === tr.dataset.uid); drawAdmin(); };
+$("#uadd").onclick = () => { sel = {uid: null, access: {media: true}}; drawAdmin(); $("#f-name").focus(); };
+
+function drawForm() {
+  const f = $("#uform");
+  if (!sel) { f.innerHTML = `<h3>Select a person</h3><p class="note">Pick someone in the list to see their details and password, or add a new person. Each person gets their own password, so you can remove one person without changing anyone else's.</p>`; return; }
+  const isNew = !sel.uid, me = sel.uid === S.uid, admins = DIR.users.filter(u => u.access.admin).length;
+  f.innerHTML = `
+    <h3>${isNew ? "Add a person" : esc(sel.name)}</h3>
+    <label>Name<input class="inp" id="f-name" required value="${esc(sel.name || "")}"></label>
+    <div class="row2"><label>Email<input class="inp" id="f-email" type="email" value="${esc(sel.email || "")}"></label>
+    <label>Phone<input class="inp" id="f-phone" type="tel" value="${esc(sel.phone || "")}"></label></div>
+    <label>Company or role<input class="inp" id="f-company" value="${esc(sel.company || "")}"></label>
+    <label>Notes<textarea class="inp" id="f-notes" rows="2">${esc(sel.notes || "")}</textarea></label>
+    <div class="acc"><label><input type="checkbox" checked disabled> Media library</label>
+      <label><input type="checkbox" id="f-inv" ${sel.access.investor ? "checked" : ""}> Investor library</label>
+      <label><input type="checkbox" id="f-adm" ${sel.access.admin ? "checked" : ""} ${me ? "disabled" : ""}> Admin (can manage people and passwords)</label></div>
+    <label>Password<div class="pwrow"><input class="inp" id="f-pw" value="${esc(sel.password || (isNew ? genPw() : ""))}" spellcheck="false">
+      <button class="btn l" type="button" id="f-gen" title="Make a new random password">New</button><button class="btn l" type="button" id="f-cp">Copy</button></div></label>
+    ${me ? `<p class="note">This is you. You can't remove your own admin access or delete yourself here, so you can't lock yourself out.</p>` : ""}
+    <div class="fbtns"><button class="btn p" type="submit" id="f-save">${isNew ? "Add person" : "Save changes"}</button>
+      ${isNew ? "" : `<button class="btn l" type="button" id="f-invite">Copy invitation</button>`}
+      ${isNew || me ? "" : `<button class="btn d" type="button" id="f-del">Delete</button>`}
+      <button class="btn l" type="button" id="f-cancel">Close</button></div>
+    <p class="note" id="f-msg">${isNew ? "Send the password to them privately, for example by text. " : ""}Changes go live on the site about a minute after you save.</p>`;
+  $("#f-gen").onclick = () => { $("#f-pw").value = genPw(); };
+  $("#f-cp").onclick = () => copy($("#f-pw").value, "Password copied");
+  $("#f-cancel").onclick = () => { sel = null; drawAdmin(); };
+  if ($("#f-invite")) $("#f-invite").onclick = () => copy(`Here is your access to the UnderCurrent Marine EV media library:\n${SITE_URL}\nPassword: ${sel.password}\n\nPlease keep the password to yourself. It's yours alone.`, "Invitation copied");
+  if ($("#f-del")) $("#f-del").onclick = () => removePerson(sel);
+  f.onsubmit = e => { e.preventDefault(); savePerson(); };
+}
+async function copy(text, msg) { try { await navigator.clipboard.writeText(text); toast(msg); } catch { prompt("Copy this:", text); } }
+
+function needGitHub() { if (DIR.github && DIR.github.token) return false; toast("Connect GitHub first (below the people list) so changes can be saved.", 4000); $("#ghbox").scrollIntoView({behavior: "smooth"}); return true; }
+async function savePerson() {
+  if (busy || needGitHub()) return;
+  const name = $("#f-name").value.trim(), pw = $("#f-pw").value.trim();
+  if (!name) return toast("Add a name.");
+  if (pw.length < 12) return toast("Use a password of at least 12 characters.");
+  const access = {media: true, investor: $("#f-inv").checked, admin: sel.uid === S.uid ? true : $("#f-adm").checked};
+  const old = sel.uid ? DIR.users.find(u => u.uid === sel.uid) : null;
+  if (old && old.access.admin && !access.admin && DIR.users.filter(u => u.access.admin).length < 2) return toast("Keep at least one admin.");
+  setBusy(true, "Saving…");
+  try {
+    const {tag, kek} = await derive(pw);
+    if (ACCESS.entries[tag] && (!old || old.tag !== tag)) throw new Error("Someone already has that password. Make a new one.");
+    const rec = Object.assign({}, old || {uid: crypto.randomUUID(), created: today()}, {name, email: $("#f-email").value.trim(), phone: $("#f-phone").value.trim(),
+      company: $("#f-company").value.trim(), notes: $("#f-notes").value.trim(), access, password: pw, tag, updated: today()});
+    const entries = Object.assign({}, ACCESS.entries);
+    if (old && old.tag !== tag) delete entries[old.tag];
+    entries[tag] = await wrapEntry(rec, tag, kek);
+    const users = old ? DIR.users.map(u => u.uid === rec.uid ? rec : u) : [...DIR.users, rec];
+    await publish(entries, users, `${old ? "Update" : "Add"} ${rec.name} in the library user list`);
+    sel = rec; toast(`Saved ${rec.name}. Live in about a minute.`, 3500);
+  } catch (err) { toast("Not saved: " + (err.message || err), 5000); }
+  finally { setBusy(false); drawAdmin(); }
+}
+async function removePerson(u) {
+  if (busy || needGitHub()) return;
+  if (u.uid === S.uid) return toast("You can't delete yourself.");
+  if (u.access.admin && DIR.users.filter(x => x.access.admin).length < 2) return toast("Keep at least one admin.");
+  if (!confirm(`Delete ${u.name}? Their password stops working about a minute after this is saved.`)) return;
+  setBusy(true, "Deleting…");
+  try {
+    const entries = Object.assign({}, ACCESS.entries); delete entries[u.tag];
+    await publish(entries, DIR.users.filter(x => x.uid !== u.uid), `Remove ${u.name} from the library user list`);
+    sel = null; toast(`Deleted ${u.name}.`, 3500);
+  } catch (err) { toast("Not deleted: " + (err.message || err), 5000); }
+  finally { setBusy(false); drawAdmin(); }
+}
+async function wrapEntry(rec, tag, kekRaw) {
+  const keys = {media: S.raw.media};
+  if (rec.access.investor) { if (!S.raw.investor) throw new Error("Your own login must include investor access to grant it."); keys.investor = S.raw.investor; }
+  if (rec.access.admin) Object.assign(keys, {admin: S.raw.admin, investor: S.raw.investor});
+  if (!keys.investor) delete keys.investor;
+  const k = await aesKey(kekRaw, ["encrypt"]), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name: "AES-GCM", iv, additionalData: te.encode("ucm-access:" + tag)}, k, te.encode(JSON.stringify({uid: rec.uid, name: rec.name, keys})));
+  return {iv: b64e(iv), ct: b64e(ct)};
+}
+function setBusy(on, msg) { busy = on; document.querySelectorAll("#uform button, #uadd").forEach(b => b.disabled = on); if (on && $("#f-msg")) $("#f-msg").textContent = msg; }
+
+// GitHub
+async function gh(method, path, body, raw) {
+  const g = DIR.github;
+  const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}${path}`, {method, cache: "no-store",
+    headers: {Authorization: "Bearer " + g.token, Accept: raw ? "application/vnd.github.raw" : "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"},
+    body: body ? JSON.stringify(body) : undefined});
+  if (!r.ok) { let m = ""; try { m = (await r.json()).message; } catch {} throw new Error(`GitHub said ${r.status}${m ? ": " + m : ""}`); }
+  return raw ? new Uint8Array(await r.arrayBuffer()) : r.json();
+}
+// Read the newest users.bin and access.json from GitHub itself (the site can lag a minute behind).
+async function refreshFromGitHub() {
+  const b = DIR.github.branch;
+  const u = await gh("GET", `/contents/users.bin?ref=${b}`, null, true);
+  const fresh = JSON.parse(td.decode(await decChunk(u, "users", 0, true, adminKey)));
+  const a = JSON.parse(td.decode(await gh("GET", `/contents/access.json?ref=${b}`, null, true)));
+  if (!fresh.github || !fresh.github.token) fresh.github = DIR.github;
+  DIR = fresh; ACCESS = a;
+}
+async function publish(entries, users, message) {
+  const prevRev = DIR.rev;
+  await refreshFromGitHub();
+  if (DIR.rev !== prevRev) throw new Error("the list changed somewhere else. It has been reloaded; please make your change again.");
+  const nextDir = Object.assign({}, DIR, {users, rev: (DIR.rev || 0) + 1, updated: today()});
+  const nextAccess = Object.assign({}, ACCESS, {entries});
+  const usersBin = await encSmall(te.encode(JSON.stringify(nextDir)), "users", adminKey);
+  await commit([["access.json", te.encode(JSON.stringify(nextAccess, null, 1))], ["users.bin", usersBin]], message);
+  DIR = nextDir; ACCESS = nextAccess;
+}
+async function commit(files, message) {
+  const b = DIR.github.branch;
+  const ref = await gh("GET", `/git/ref/heads/${b}`), base = await gh("GET", `/git/commits/${ref.object.sha}`);
+  const tree = [];
+  for (const [path, data] of files) { const bl = await gh("POST", "/git/blobs", {content: b64e(data), encoding: "base64"}); tree.push({path, mode: "100644", type: "blob", sha: bl.sha}); }
+  const t = await gh("POST", "/git/trees", {base_tree: base.tree.sha, tree});
+  const c = await gh("POST", "/git/commits", {message, tree: t.sha, parents: [ref.object.sha]});
+  await gh("PATCH", `/git/refs/heads/${b}`, {sha: c.sha});
+}
+function drawGitHub() {
+  const g = DIR.github || {}, on = !!g.token;
+  $("#ghbox").innerHTML = `<h3>Saving to GitHub: ${on ? `<span class="ok">connected</span>` : `<span class="bad">not connected</span>`}</h3>
+    ${on ? `<p class="note">Changes are saved to ${esc(g.owner)}/${esc(g.repo)}. ${g.expires ? "The token expires on " + esc(g.expires) + "." : ""}</p>` : `
+    <p class="note warn">The Admin tab saves changes by updating two files in your GitHub repo. It needs a GitHub token once:</p>
+    <ol><li>On GitHub, open <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b> and choose <b>Generate new token</b>.</li>
+    <li>Under <b>Repository access</b>, pick <b>Only select repositories</b> and choose <b>${esc(GHD.repo)}</b>.</li>
+    <li>Under <b>Permissions</b>, set <b>Contents</b> to <b>Read and write</b>. Generate it and paste it here.</li></ol>`}
+    <div class="pwrow"><input class="inp" id="g-tok" type="password" placeholder="${on ? "Paste a new token to replace it" : "github_pat_…"}" autocomplete="off">
+    <input class="inp" id="g-exp" type="date" title="Token expiry date (optional)" style="max-width:160px"><button class="btn l" type="button" id="g-save">${on ? "Replace" : "Connect"}</button></div>`;
+  $("#g-save").onclick = connectGitHub;
+}
+async function connectGitHub() {
+  const tok = $("#g-tok").value.trim(); if (!tok) return toast("Paste the token first.");
+  const prev = DIR.github;
+  DIR.github = Object.assign({}, GHD, prev || {}, {token: tok, expires: $("#g-exp").value || ""});
+  setBusy(true); $("#g-save").disabled = true;
+  try {
+    const info = await gh("GET", "");
+    if (!(info.permissions && info.permissions.push)) throw new Error("that token can't write to " + DIR.github.repo + ". Set Contents to Read and write.");
+    const keep = DIR.github;
+    await refreshFromGitHub(); DIR.github = keep;
+    const nextDir = Object.assign({}, DIR, {rev: (DIR.rev || 0) + 1, updated: today()});
+    await commit([["users.bin", await encSmall(te.encode(JSON.stringify(nextDir)), "users", adminKey)]], "Connect the library Admin tab to GitHub");
+    DIR = nextDir; toast("Connected. The Admin tab can now save changes.", 3500);
+  } catch (err) { DIR.github = prev; toast("Couldn't connect: " + (err.message || err), 5000); }
+  finally { setBusy(false); drawAdmin(); }
+}
 
 start();
 </script>
