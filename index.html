@@ -106,6 +106,7 @@ main{padding:20px 0 28px}
 
 /* cards */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(166px,1fr));gap:14px}
+.ivids{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;margin-bottom:26px}.ivids .vi{grid-template-columns:220px 1fr;background:#fff;border:1px solid var(--line,#E2E8EE);border-radius:10px;padding:10px}.ivids .vi b{display:block;margin:4px 0}.ivids .vi small{display:block}
 .grid.wide{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .card{background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 4px 18px rgba(14,39,64,.07);cursor:pointer;display:block;width:100%;
   border:2px solid transparent;transition:transform .15s,box-shadow .15s;text-align:left;padding:0;font:inherit;color:inherit}
@@ -352,12 +353,11 @@ async function encSmall(data, id, key) {
   const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return out;
 }
 // Download an encrypted file and decrypt it chunk by chunk as it arrives. size = plaintext size.
+// A large file may be stored as several pieces (path is then a list); they are read in order as one stream.
 async function fetchDec(path, id, size, key, onp) {
-  const r = await fetch(path, {cache: "no-cache"});
-  if (!r.ok) throw new Error("Could not load the file (" + r.status + ")");
+  const paths = Array.isArray(path) ? path : [path];
   const n = Math.max(1, Math.ceil(size / CH)), parts = [];
   const total = size + n * 28; let got = 0, i = 0, buf = new Uint8Array(0);
-  const reader = r.body.getReader();
   const take = async final => {
     while (i < n) {
       const need = i === n - 1 ? (size - i * CH) + 28 : CH + 28;
@@ -367,12 +367,17 @@ async function fetchDec(path, id, size, key, onp) {
     }
     if (final && i < n) throw new Error("The file is incomplete");
   };
-  for (;;) {
-    const {done, value} = await reader.read();
-    if (done) break;
-    const nb = new Uint8Array(buf.length + value.length); nb.set(buf); nb.set(value, buf.length); buf = nb;
-    got += value.length; onp && onp(Math.min(1, got / total));
-    await take(false);
+  for (const p of paths) {
+    const r = await fetch(p, {cache: "no-cache"});
+    if (!r.ok) throw new Error("Could not load the file (" + r.status + ")");
+    const reader = r.body.getReader();
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      const nb = new Uint8Array(buf.length + value.length); nb.set(buf); nb.set(value, buf.length); buf = nb;
+      got += value.length; onp && onp(Math.min(1, got / total));
+      await take(false);
+    }
   }
   await take(true);
   return parts;
@@ -435,7 +440,7 @@ const shown = list => list.filter(x => ADMIN() || !(x.dl && !x.view));
 function build() {
   const G = CAT.groups || [], grp = k => G.find(g => g.key === k);
   // attach where each file lives and which key opens it
-  for (const it of [...CAT.videos, ...CAT.docs, ...CAT.models, ...GI(CAT)]) { it._key = S.keys.media; it._path = it.enc; }
+  for (const it of [...CAT.videos, ...CAT.docs, ...CAT.models, ...GI(CAT)]) if (!it.inv) { it._key = S.keys.media; it._path = it.enc; }
   const docTabs = [
     {id: "specs", label: "Technical documents", title: "Helm specs and build plans", items: CAT.docs, kind: "doc",
      hint: () => `${CAT.docs.length} PDFs · ${CAT.docs.reduce((a, d) => a + (d.pages || 0), 0)} pages · opens in the viewer`},
@@ -455,9 +460,7 @@ function build() {
     <div class="ph"><h2>${esc(t.title)}</h2><span class="hint">${esc(t.hint())}</span></div>
     <div class="grid${t.kind === "model" ? " wide" : ""}">${t.items.map(d => tile(d, t.kind)).join("")}</div>
   </section>`).join("");
-  $("#vlist").innerHTML = CAT.videos.map(v => `
-    <button class="vi" type="button" data-id="${v.id}"><div class="th" style="background-image:url('${v.thumb}')"><span>${mmss(v.duration)}</span></div>
-      <div><span class="tag ${v.tagClass}">${esc(v.tag)}</span><b>${esc(v.title)}</b><small>${v.vertical ? "Vertical" : v.chapters.length + " chapters"} · ${mb(v.size)}</small></div></button>`).join("");
+  drawVlist();
   const first = S.name && !/password|recovery/i.test(S.name) ? S.name.split(/\s+/)[0] : "";
   $("#hello").textContent = first ? `Welcome, ${first}` : "Welcome";
   const NOTE = {videos: v => `${v} videos`, specs: v => `${v} documents`, customers: v => `${v} documents`, models: v => `${v} interactive models`, brand: v => `${v} files`};
@@ -467,6 +470,12 @@ function build() {
   $("#copy").hidden = $("#dl").hidden = !ADMIN();
   drawFiles(); drawInvestor();
   route(true);
+}
+function drawVlist() {
+  const t = TABS.find(x => x.id === "videos"); if (t) t.n = CAT.videos.length;
+  $("#vlist").innerHTML = CAT.videos.map(v => `
+    <button class="vi" type="button" data-id="${v.id}"><div class="th" style="background-image:url('${v.thumb}')"><span>${mmss(v.duration)}</span></div>
+      <div><span class="tag ${v.tagClass}">${esc(v.tag)}</span><b>${esc(v.title)}</b><small>${v.vertical ? "Vertical" : v.chapters.length + " chapters"} · ${mb(v.size)}</small></div></button>`).join("");
 }
 function drawTabs() {
   $("#tabs").innerHTML = TABS.map(t => `<button class="tab${t.sp ? " sp" : ""}" role="tab" id="t-${t.id}" aria-controls="p-${t.id}" data-tab="${t.id}" aria-selected="false">${t.lock && !S.keys.investor ? LOCK : ""}${esc(t.label)}${t.n ? ` <span class="c">${t.n}</span>` : ""}</button>`).join("");
@@ -529,13 +538,19 @@ $("#ffind").oninput = () => { $("#ffind").dataset.touched = 1; drawFiles(); };
 // ---------- investor ----------
 async function openInvestor() {
   ICAT = await loadCatalog("investors/catalog.bin", S.keys.investor);
-  for (const it of GI(ICAT)) { it._key = S.keys.investor; it._path = "investors/" + it.enc; }
+  ICAT.videos = ICAT.videos || [];
+  for (const it of [...ICAT.videos, ...GI(ICAT)]) { it._key = S.keys.investor; it._path = Array.isArray(it.enc) ? it.enc.map(e => "investors/" + e) : "investors/" + it.enc; it.inv = true; }
+  // investor videos also play in the Videos tab, after the main library's
+  for (const v of ICAT.videos) if (!CAT.videos.some(x => x.id === v.id)) CAT.videos.push(v);
 }
 function drawInvestor() {
   const locked = !S.keys.investor || !ICAT;
   $("#iform").hidden = !locked; $("#ibody").hidden = locked;
   if (locked) return;
-  $("#ibody").innerHTML = ICAT.groups.map(g => `
+  $("#ibody").innerHTML = (ICAT.videos.length ? `
+    <div class="ph"><h2>Investor videos</h2><span class="hint">${ICAT.videos.length} video${ICAT.videos.length > 1 ? "s" : ""} · plays in the Videos tab</span></div>
+    <div class="ivids">${ICAT.videos.map(v => `<button class="vi" type="button" data-id="${v.id}"><div class="th" style="background-image:url('${v.thumb}')"><span>${mmss(v.duration)}</span></div>
+      <div><span class="tag ${v.tagClass}">${esc(v.tag)}</span><b>${esc(v.title)}</b><small>${v.chapters.length} chapters · ${mb(v.size)}</small><small class="muted">${esc(v.desc || "")}</small></div></button>`).join("")}</div>` : "") + ICAT.groups.map(g => `
     <div class="ph"><h2>${esc(g.title)}</h2><span class="hint">${g.items.length} files · opens in the viewer</span></div>
     <div class="grid">${g.items.map(d => tile(d, "doc")).join("")}</div>`).join("");
 }
@@ -549,7 +564,7 @@ $("#iform").onsubmit = async e => {
     S.keys.investor = await aesKey(b64d(p.keys.investor));
     await openInvestor();
     sessionStorage.setItem(STORE + "-inv", JSON.stringify({tag, kek: b64e(kek)}));
-    $("#ipw").value = ""; drawTabs(); drawInvestor(); drawFiles(); showTab("investor");
+    $("#ipw").value = ""; drawVlist(); drawTabs(); drawInvestor(); drawFiles(); showTab("investor");
     const qi = $('#qgrid [data-go="investor"] small'); if (qi) qi.textContent = "Business plan and partners";
   } catch (err) {
     $("#ierr").textContent = err && err.name === "OperationError" ? "That password isn't right." : (err.message || String(err));
