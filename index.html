@@ -222,7 +222,7 @@ footer{color:var(--muted);font-size:12.5px;padding:10px 0 20px}
   </section>
   <div id="docpanels"></div>
   <section role="tabpanel" id="p-files" aria-labelledby="t-files" hidden>
-    <div class="ph"><h2>All files</h2><div class="tools"><input class="inp" id="ffind" type="search" placeholder="Filter files" style="width:240px"><span class="hint" id="fhint"></span></div></div>
+    <div class="ph"><h2>All files</h2><div class="tools"><input class="inp" id="ffind" name="ucm-file-filter" type="search" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Filter files" style="width:240px"><span class="hint" id="fhint"></span></div></div>
     <div class="tbl"><table><thead><tr><th>Name</th><th>Type</th><th class="num">Size</th></tr></thead><tbody id="ftable"></tbody></table></div>
   </section>
   <section role="tabpanel" id="p-investor" aria-labelledby="t-investor" hidden>
@@ -238,7 +238,7 @@ footer{color:var(--muted);font-size:12.5px;padding:10px 0 20px}
     <div id="ibody" hidden></div>
   </section>
   <section role="tabpanel" id="p-admin" aria-labelledby="t-admin" hidden>
-    <div class="ph"><h2>People and passwords</h2><div class="tools"><input class="inp" id="ufind" type="search" placeholder="Search people" style="width:220px"><button class="btn p" id="uadd" type="button">+ Add person</button></div></div>
+    <div class="ph"><h2>People and passwords</h2><div class="tools"><input class="inp" id="ufind" name="ucm-people-filter" type="search" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search people" style="width:220px"><button class="btn p" id="uadd" type="button">+ Add person</button></div></div>
     <div class="alay">
       <div>
         <div class="tbl"><table class="utbl"><thead><tr><th>Person</th><th>Contact</th><th>Access</th><th>Added</th></tr></thead><tbody id="utable"></tbody></table></div>
@@ -445,6 +445,7 @@ function drawFiles() {
   const G = CAT.groups || [], IG = ICAT ? ICAT.groups : [];
   const sets = [["videos", CAT.videos], ...G.filter(g => g.where === "before").map(g => [g.key, g.items]), ["docs", CAT.docs], ["models", CAT.models],
                 ...G.filter(g => g.where !== "before").map(g => [g.key, g.items]), ...IG.map(g => ["investor", g.items])].filter(([, l]) => l.length);
+  if (!$("#ffind").dataset.touched) $("#ffind").value = "";
   const q = ($("#ffind").value || "").trim().toLowerCase();
   let count = 0;
   $("#ftable").innerHTML = sets.map(([f, list]) => {
@@ -456,7 +457,7 @@ function drawFiles() {
   }).join("") || `<tr><td colspan="3" class="muted">No files match.</td></tr>`;
   $("#fhint").textContent = `${count} files`;
 }
-$("#ffind").oninput = drawFiles;
+$("#ffind").oninput = () => { $("#ffind").dataset.touched = 1; drawFiles(); };
 
 // ---------- investor ----------
 async function openInvestor() {
@@ -581,6 +582,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const GHD = {owner: "CavinONeal", repo: "UCM-Demo", branch: "main"};
 
 async function openAdmin() {
+  if (!$("#ufind").dataset.touched) $("#ufind").value = "";
   if (DIR) return drawAdmin();
   $("#utable").innerHTML = `<tr><td colspan="4" class="muted">Loading…</td></tr>`;
   try {
@@ -601,7 +603,7 @@ function drawAdmin() {
     <td>${accBadges(u.access)}</td><td class="muted" style="white-space:nowrap">${esc(u.created || "")}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">No one matches.</td></tr>`;
   drawForm(); drawGitHub();
 }
-$("#ufind").oninput = () => drawAdmin();
+$("#ufind").oninput = () => { $("#ufind").dataset.touched = 1; drawAdmin(); };
 $("#utable").onclick = e => { const tr = e.target.closest("tr[data-uid]"); if (!tr) return; sel = DIR.users.find(u => u.uid === tr.dataset.uid); drawAdmin(); };
 $("#uadd").onclick = () => { sel = {uid: null, access: {media: true}}; drawAdmin(); $("#f-name").focus(); };
 
