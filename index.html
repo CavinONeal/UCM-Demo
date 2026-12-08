@@ -618,10 +618,10 @@ function drawForm() {
     <label>Notes<textarea class="inp" id="f-notes" rows="2">${esc(sel.notes || "")}</textarea></label>
     <div class="acc"><label><input type="checkbox" checked disabled> Media library</label>
       <label><input type="checkbox" id="f-inv" ${sel.access.investor ? "checked" : ""}> Investor library</label>
-      <label><input type="checkbox" id="f-adm" ${sel.access.admin ? "checked" : ""} ${me ? "disabled" : ""}> Admin (can manage people and passwords)</label></div>
+      ${sel.access.admin ? `<label><input type="checkbox" checked disabled> Admin (your own logins only)</label>` : ""}</div>
     <label>Password<div class="pwrow"><input class="inp" id="f-pw" value="${esc(sel.password || (isNew ? genPw() : ""))}" spellcheck="false">
       <button class="btn l" type="button" id="f-gen" title="Make a new random password">New</button><button class="btn l" type="button" id="f-cp">Copy</button></div></label>
-    ${me ? `<p class="note">This is you. You can't remove your own admin access or delete yourself here, so you can't lock yourself out.</p>` : ""}
+    ${me ? `<p class="note">This is you. You can't delete yourself here, so you can't lock yourself out.</p>` : sel.access.admin ? `<p class="note">This is your recovery login. It also opens the Admin tab. Keep it offline.</p>` : ""}
     <div class="fbtns"><button class="btn p" type="submit" id="f-save">${isNew ? "Add person" : "Save changes"}</button>
       ${isNew ? "" : `<button class="btn l" type="button" id="f-invite">Copy invitation</button>`}
       ${isNew || me ? "" : `<button class="btn d" type="button" id="f-del">Delete</button>`}
@@ -642,7 +642,7 @@ async function savePerson() {
   const name = $("#f-name").value.trim(), pw = $("#f-pw").value.trim();
   if (!name) return toast("Add a name.");
   if (pw.length < 12) return toast("Use a password of at least 12 characters.");
-  const access = {media: true, investor: $("#f-inv").checked, admin: sel.uid === S.uid ? true : $("#f-adm").checked};
+  const access = {media: true, investor: $("#f-inv").checked || !!(sel.access && sel.access.admin), admin: !!(sel.access && sel.access.admin)};   // admin can't be granted from this page
   const old = sel.uid ? DIR.users.find(u => u.uid === sel.uid) : null;
   if (old && old.access.admin && !access.admin && DIR.users.filter(u => u.access.admin).length < 2) return toast("Keep at least one admin.");
   setBusy(true, "Saving…");
