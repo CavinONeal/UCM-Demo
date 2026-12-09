@@ -41,6 +41,8 @@ header{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color
 .tab svg{width:13px;height:13px}
 .tab.sp{margin-left:auto}
 .tabs.tight .tab{padding:0 10px;font-size:13px}.tabs.tight .tab .c{padding:2px 6px}.tabs.tighter .tab{padding:0 7px;font-size:12.5px}
+.tabs.tightest{gap:0}.tabs.tightest .tab{padding:0 var(--tpad,6px);font-size:var(--tfs,12px);gap:4px}.tabs.tightest .tab .c{display:none}
+.tabs.wrapped{flex-wrap:wrap;height:auto;padding-top:6px;row-gap:2px}.tabs.wrapped .tab{height:34px;border-radius:10px}.tabs.wrapped .tab.sp{margin-left:0}
 
 .btn{appearance:none;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;border-radius:8px;padding:6px 12px;
   font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
@@ -62,17 +64,18 @@ main{padding:20px 0 28px}
 .tag.navy{background:#E3EAF2;color:#3B5B80}
 
 /* home */
-.home{min-height:calc(100vh - var(--hdr) - var(--tabs) - 90px);display:grid;place-items:center;text-align:center;padding:12px 0}
+.home{min-height:calc(100vh - var(--hdr) - var(--tabs) - 90px);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;text-align:center;padding:12px 0}
 .home img{width:min(340px,70vw);height:auto;display:block;margin:0 auto 18px}
 .home h1{font-size:clamp(26px,3.4vw,36px);color:var(--navy)}
 .home p{color:var(--muted);max-width:620px;margin:8px auto 22px;font-size:15.5px}
-.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px;max-width:1160px;margin:0 auto}
+.home>*{width:100%;min-width:0}
+.qgrid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(6px,1vw,12px);max-width:1160px;margin:0 auto}
 .q{appearance:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px 12px;cursor:pointer;font:inherit;color:var(--ink);
-  box-shadow:0 4px 14px rgba(14,39,64,.06);transition:transform .15s,box-shadow .15s,border-color .15s;text-align:center}
+  box-shadow:0 4px 14px rgba(14,39,64,.06);transition:transform .15s,box-shadow .15s,border-color .15s;text-align:center;min-width:0;padding:clamp(10px,1.2vw,14px) clamp(6px,.9vw,12px)}
 .q:hover{transform:translateY(-2px);border-color:var(--teal);box-shadow:0 8px 22px rgba(14,39,64,.1)}
 .q:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-.q b{display:block;font-family:MontS,sans-serif;color:var(--navy);font-size:14.5px}
-.q small{color:var(--muted);font-size:12.5px}
+.q b{display:block;font-family:MontS,sans-serif;color:var(--navy);font-size:clamp(12px,1.25vw,14.5px);overflow-wrap:anywhere}
+.q small{color:var(--muted);font-size:clamp(11px,1.05vw,12.5px)}
 
 /* videos */
 .vlay{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
@@ -217,6 +220,7 @@ footer{color:var(--muted);font-size:12.5px;padding:10px 0 20px}
   .vside{max-height:none}.chbox{max-height:300px}
   .brand .t{display:none}
 }
+@media (max-width:600px){.qgrid{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
 @media (max-width:560px){.wrap{padding:0 14px}.who span{display:none}th:nth-child(3),td:nth-child(3){display:none}.row2{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -486,9 +490,16 @@ function drawTabs() {
 }
 // shrink the tab row step by step when it would otherwise scroll (more tabs for admins, narrow screens)
 function fitTabs() {
-  const el = $("#tabs"); if (!el) return; el.classList.remove("tight", "tighter");
-  if (el.scrollWidth > el.clientWidth + 1) el.classList.add("tight");
-  if (el.scrollWidth > el.clientWidth + 1) el.classList.add("tighter");
+  const el = $("#tabs"); if (!el) return; el.classList.remove("tight", "tighter", "tightest", "wrapped");
+  el.style.removeProperty("--tfs"); el.style.removeProperty("--tpad");
+  const over = () => el.scrollWidth > el.clientWidth + 1;
+  for (const c of ["tight", "tighter", "tightest"]) { if (!over()) return; el.classList.add(c); }
+  for (let i = 0; i < 4 && over(); i++) {   // shrink the text until the row fits, down to 10.5 px
+    const r = el.clientWidth / el.scrollWidth, fs = parseFloat(getComputedStyle(el.querySelector(".tab")).fontSize) * r * 0.99;
+    if (fs < 10.5) break;
+    el.style.setProperty("--tfs", fs.toFixed(2) + "px"); el.style.setProperty("--tpad", Math.max(3, 6 * r).toFixed(1) + "px");
+  }
+  if (over()) { el.style.removeProperty("--tfs"); el.style.removeProperty("--tpad"); el.classList.add("wrapped"); }
 }
 addEventListener("resize", () => { if (TABS && TABS.length) fitTabs(); });
 const tile = (m, kind) => `
