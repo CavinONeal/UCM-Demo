@@ -40,6 +40,7 @@ header{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color
 .tab[aria-selected=true] .c{background:#E1E7ED}
 .tab svg{width:13px;height:13px}
 .tab.sp{margin-left:auto}
+.tabs.tight .tab{padding:0 10px;font-size:13px}.tabs.tight .tab .c{padding:2px 6px}.tabs.tighter .tab{padding:0 7px;font-size:12.5px}
 
 .btn{appearance:none;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;border-radius:8px;padding:6px 12px;
   font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
@@ -440,7 +441,7 @@ const shown = list => list.filter(x => ADMIN() || !(x.dl && !x.view));
 function build() {
   const G = CAT.groups || [], grp = k => G.find(g => g.key === k);
   // attach where each file lives and which key opens it
-  for (const it of [...CAT.videos, ...CAT.docs, ...CAT.models, ...GI(CAT)]) if (!it.inv) { it._key = S.keys.media; it._path = it.enc; }
+  for (const it of [...CAT.videos, ...CAT.docs, ...CAT.models, ...GI(CAT)]) if (!it.inv) { it._key = it.adm ? S.keys.admin : S.keys.media; it._path = it.enc; }
   const docTabs = [
     {id: "specs", label: "Technical documents", title: "Helm specs and build plans", items: CAT.docs, kind: "doc",
      hint: () => `${CAT.docs.length} PDFs · ${CAT.docs.reduce((a, d) => a + (d.pages || 0), 0)} pages · opens in the viewer`},
@@ -448,6 +449,8 @@ function build() {
      hint: () => "Opens in the viewer"},
     {id: "models", label: "3D models", title: "Interactive 3D models", items: CAT.models, kind: "model",
      hint: () => "Opens in the viewer · drag to turn, pinch or scroll to zoom"},
+    grp("cad") && ADMIN() && {id: "cad", label: "Design files", title: "Design files: CAD and print files", items: grp("cad").items, kind: "doc",
+     hint: () => "Admins only · each set downloads as a zip"},
     grp("brand") && {id: "brand", label: "Logos and brand", title: "Logos and brand", items: shown(grp("brand").items), kind: "doc",
      hint: () => ADMIN() ? "The logo sheet opens in the viewer · the logo pack downloads as a zip" : "Opens in the viewer"},
   ].filter(Boolean);
@@ -463,7 +466,7 @@ function build() {
   drawVlist();
   const first = S.name && !/password|recovery/i.test(S.name) ? S.name.split(/\s+/)[0] : "";
   $("#hello").textContent = first ? `Welcome, ${first}` : "Welcome";
-  const NOTE = {videos: v => `${v} videos`, specs: v => `${v} documents`, customers: v => `${v} documents`, models: v => `${v} interactive models`, brand: v => `${v} files`};
+  const NOTE = {videos: v => `${v} videos`, specs: v => `${v} documents`, customers: v => `${v} documents`, models: v => `${v} interactive models`, cad: v => `${v} CAD and print sets`, brand: v => `${v} files`};
   $("#qgrid").innerHTML = TABS.filter(t => !["home", "admin"].includes(t.id)).map(t => `<button class="q" type="button" data-go="${t.id}"><b>${esc(t.label)}</b><small>${
     t.id === "files" ? "Every file in one list" : t.id === "investor" ? (S.keys.investor ? "Business plan and partners" : "Needs investor access") : NOTE[t.id](t.n)}</small></button>`).join("");
   $("#qgrid").onclick = e => { const q = e.target.closest("[data-go]"); if (q) showTab(q.dataset.go); };
@@ -479,7 +482,15 @@ function drawVlist() {
 }
 function drawTabs() {
   $("#tabs").innerHTML = TABS.map(t => `<button class="tab${t.sp ? " sp" : ""}" role="tab" id="t-${t.id}" aria-controls="p-${t.id}" data-tab="${t.id}" aria-selected="false">${t.lock && !S.keys.investor ? LOCK : ""}${esc(t.label)}${t.n ? ` <span class="c">${t.n}</span>` : ""}</button>`).join("");
+  fitTabs();
 }
+// shrink the tab row step by step when it would otherwise scroll (more tabs for admins, narrow screens)
+function fitTabs() {
+  const el = $("#tabs"); if (!el) return; el.classList.remove("tight", "tighter");
+  if (el.scrollWidth > el.clientWidth + 1) el.classList.add("tight");
+  if (el.scrollWidth > el.clientWidth + 1) el.classList.add("tighter");
+}
+addEventListener("resize", () => { if (TABS && TABS.length) fitTabs(); });
 const tile = (m, kind) => `
     <button class="card" type="button" data-open="${m.id}">
       <div class="thumb ${kind === "model" ? "" : "doc"}" style="background-image:url('${m.thumb}')">${m.pages ? `<span class="dur">${m.pages} ${m.pages === 1 ? "page" : "pages"}</span>` : ""}<div class="prog" hidden><i></i></div></div>
