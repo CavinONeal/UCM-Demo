@@ -180,6 +180,9 @@ td.num{color:var(--muted)}
 .seg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .form input[type=file]{font:14px system-ui;padding:10px;border:1px dashed #C9D3DD;border-radius:8px;width:100%;background:#FAFBFC}
 
+#p-estimator{position:fixed;left:0;right:0;bottom:0;background:#f4f1ea;z-index:4}#p-estimator[hidden]{display:none}
+#p-estimator iframe{width:100%;height:100%;border:0;display:block}
+#p-estimator .msg{max-width:520px;margin:12vh auto 0;padding:0 20px;text-align:center;font-weight:600;line-height:1.5}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 16px;
   border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:20;max-width:90vw}
 .toast.show{opacity:1;transform:translateX(-50%)}
@@ -303,6 +306,7 @@ footer{color:var(--muted);font-size:12.5px;padding:10px 0 20px}
     </form>
     <div id="ibody" hidden></div>
   </section>
+  <section role="tabpanel" id="p-estimator" aria-labelledby="t-estimator" hidden><p class="msg" id="estmsg"></p></section>
   <section role="tabpanel" id="p-admin" aria-labelledby="t-admin" hidden>
     <div class="seg" id="aseg"><button type="button" data-a="people" aria-pressed="true">People and passwords</button><button type="button" data-a="docs" aria-pressed="false">Documents</button></div>
     <div id="a-people">
@@ -474,6 +478,7 @@ function build() {
   ].filter(Boolean);
   TABS = [{id: "home", label: "Home"}, {id: "videos", label: "Videos", n: CAT.videos.length}, ...docTabs.map(t => ({id: t.id, label: t.label, n: t.items.length})),
           {id: "files", label: "All files"}, {id: "investor", label: "Investor", lock: true}];
+  if (S.keys.admin && estItem()) TABS.push({id: "estimator", label: "Estimator"});
   if (S.keys.admin) TABS.push({id: "admin", label: "Admin", sp: true});
   drawTabs();
   $("#docpanels").innerHTML = docTabs.map(t => `
@@ -486,7 +491,7 @@ function build() {
   $("#hello").textContent = first ? `Welcome, ${first}` : "Welcome";
   const NOTE = {videos: v => `${v} videos`, specs: v => `${v} documents`, customers: v => `${v} documents`, models: v => `${v} interactive models`, cad: v => `${v} CAD and print sets`, brand: v => `${v} files`};
   $("#qgrid").innerHTML = TABS.filter(t => !["home", "admin"].includes(t.id)).map(t => `<button class="q" type="button" data-go="${t.id}"><b>${esc(t.label)}</b><small>${
-    t.id === "files" ? "Every file in one list" : t.id === "investor" ? (S.keys.investor ? "Business plan and partners" : "Needs investor access") : NOTE[t.id](t.n)}</small></button>`).join("");
+    t.id === "files" ? "Every file in one list" : t.id === "estimator" ? "Price a job · admins only" : t.id === "investor" ? (S.keys.investor ? "Business plan and partners" : "Needs investor access") : NOTE[t.id](t.n)}</small></button>`).join("");
   $("#qgrid").onclick = e => { const q = e.target.closest("[data-go]"); if (q) showTab(q.dataset.go); };
   $("#copy").hidden = $("#dl").hidden = !ADMIN();
   drawFiles(); drawInvestor();
@@ -531,6 +536,7 @@ function showTab(id, push = true) {
   document.querySelectorAll("[role=tabpanel]").forEach(p => p.hidden = p.id !== "p-" + id);
   if (id !== "videos" && !vid.paused) vid.pause();
   if (id === "admin") openAdmin();
+  if (id === "estimator") openEstimator();
   if (id === "videos" && !cur) load(CAT.videos[0].id, 0, false);
   if (id === "investor" && !S.keys.investor) setTimeout(() => $("#ipw").focus(), 0);
   if (push) history.replaceState(null, "", "#" + id);
@@ -563,7 +569,7 @@ function drawFiles() {
   $("#ftable").innerHTML = sets.map(([f, list]) => {
     const l = shown(list).filter(x => !q || (x.name + " " + x.title).toLowerCase().includes(q)); count += l.length;
     return l.length ? `<tr class="folder"><td colspan="3">📁 ${f}/</td></tr>` + l.map(x => {
-      const e = x.name.split(".").pop().toLowerCase(), [k, c] = e === "mp4" ? ["video", ""] : e === "html" ? ["3D", ""] : [e === "xlsx" ? "excel" : e, "doc"];
+      const e = x.name.split(".").pop().toLowerCase(), [k, c] = e === "mp4" ? ["video", ""] : e === "html" ? [f === "tools" ? "app" : "3D", ""] : [e === "xlsx" ? "excel" : e, "doc"];
       return `<tr><td><a href="#" data-${f === "videos" ? "id" : "open"}="${x.id}">${esc(x.name)}</a></td><td><span class="ft ${c}">${k}</span></td><td class="num">${mb(x.size)}</td></tr>`;
     }).join("") : "";
   }).join("") || `<tr><td colspan="3" class="muted">No files match.</td></tr>`;
@@ -630,6 +636,7 @@ async function getURL(item, onp) {
 // Documents, spreadsheets (as a view-only rendering) and 3D models open in a viewer inside the page.
 async function openItem(id) {
   const item = all().find(x => x.id === id);
+  if (item === estItem()) return showTab("estimator");
   if (item.dl && !item.view) return ADMIN() ? downloadItem(item) : toast("This file is available to admins only.");
   const v = item.view ? Object.assign({}, item.view, {title: item.title, _key: item._key, _path: item._path.slice(0, item._path.length - item.enc.length) + item.view.enc}) : item;
   openViewer(v, item);
@@ -1049,16 +1056,18 @@ function docSections() {
   const out = [{id: "m:docs", label: "Technical documents", inv: false, list: c => c.docs, who: "Everyone with a password"}];
   for (const x of CAT.groups || []) { const adm = x.items.length > 0 && x.items.every(i => i.adm);
     out.push({id: "m:" + x.key, label: x.title || x.key, inv: false, adm, list: g(x.key), who: adm ? "Admins only" : "Everyone with a password"}); }
+  if (!out.some(x => x.id === "m:tools")) out.push({id: "m:tools", label: "Tools", inv: false, adm: true, who: "Admins only",
+    list: c => { c.groups = c.groups || []; let t = c.groups.find(x => x.key === "tools"); if (!t) c.groups.push(t = {key: "tools", title: "Tools", items: []}); return t.items; }});
   if (ICAT) ICAT.groups.forEach((x, n) => out.push({id: "i:" + (x.key ?? n), label: x.title || "Investor documents", inv: true, list: g(x.key ?? null, n), who: "Investor access only"}));
   return out;
 }
 const dext = n => String(n || "").split(".").pop().toLowerCase();
-const canSwap = it => !it.view && ["pdf", "zip"].includes(dext(it.name));
+const canSwap = it => !it.view && ["pdf", "zip", "html"].includes(dext(it.name));
 function drawDocs() {
   if (!DIR || $("#a-docs").hidden) return;
   const q = $("#dfind").value.trim().toLowerCase();
   $("#dtable").innerHTML = docSections().map(sec => {
-    const l = sec.list(sec.inv ? ICAT : CAT).filter(x => !q || (x.title + " " + x.name).toLowerCase().includes(q));
+    const l = (sec.id === "m:tools" && !estItem() ? [] : sec.list(sec.inv ? ICAT : CAT)).filter(x => !q || (x.title + " " + x.name).toLowerCase().includes(q));
     return l.length ? `<tr class="folder"><td colspan="3">${esc(sec.label)}</td></tr>` + l.map(x => `<tr data-doc="${esc(x.id)}" data-sec="${esc(sec.id)}" class="${dsel && dsel.id === x.id ? "sel" : ""}">
       <td><div class="nm">${esc(x.title)}</div><small>${esc(x.name)}${x.pages ? " · " + x.pages + (x.pages === 1 ? " page" : " pages") : ""}</small></td><td>${esc(x.adm ? "Admins only" : sec.who)}</td><td class="num">${mb(x.size)}</td></tr>`).join("") : "";
   }).join("") || `<tr><td colspan="3" class="muted">No documents match.</td></tr>`;
@@ -1074,8 +1083,8 @@ function drawDocForm() {
   if (!it) { dsel = null; return drawDocForm(); }
   const swap = isNew || canSwap(it), kind = isNew ? "pdf" : dext(it.name);
   f.innerHTML = `<h3>${isNew ? "Add a document" : esc(it.title)}</h3>
-    ${isNew ? `<label>Section<select class="inp" id="d-sec">${secs.filter(x => !x.adm).map(x => `<option value="${esc(x.id)}">${esc(x.label)} (${esc(x.who.toLowerCase())})</option>`).join("")}</select></label>` : `<p class="note">Now: <b>${esc(it.name)}</b>, ${mb(it.size)}${it.pages ? ", " + it.pages + (it.pages === 1 ? " page" : " pages") : ""}. ${esc(it.adm ? "Admins only" : sec.who)}.</p>`}
-    ${swap ? `<label>${isNew ? "PDF file" : `New ${kind.toUpperCase()} file (leave empty to keep the current one)`}<input type="file" id="d-file" accept=".${kind}"></label>` : `<p class="note warn">This file can't be replaced here, because its on-screen view is prepared separately. You can still change its title and description.</p>`}
+    ${isNew ? `<label>Section<select class="inp" id="d-sec">${secs.filter(x => !x.adm || (x.id === "m:tools" && !estItem())).map(x => `<option value="${esc(x.id)}">${esc(x.label)} (${esc(x.who.toLowerCase())})</option>`).join("")}</select></label>` : `<p class="note">Now: <b>${esc(it.name)}</b>, ${mb(it.size)}${it.pages ? ", " + it.pages + (it.pages === 1 ? " page" : " pages") : ""}. ${esc(it.adm ? "Admins only" : sec.who)}.</p>`}
+    ${swap ? `<label>${isNew ? "File (a PDF, or the estimator's .html file for Tools)" : `New ${kind.toUpperCase()} file (leave empty to keep the current one)`}<input type="file" id="d-file" accept="${isNew ? ".pdf,.html" : "." + kind}"></label>` : `<p class="note warn">This file can't be replaced here, because its on-screen view is prepared separately. You can still change its title and description.</p>`}
     <label>Title<input class="inp" id="d-title" value="${esc(it.title || "")}"></label>
     <label>Description<textarea class="inp" id="d-desc" rows="3">${esc(it.desc || "")}</textarea></label>
     <label>Label on the card<input class="inp" id="d-tag" value="${esc(it.tag || "")}" placeholder="${isNew ? "Leave empty to use the section's label" : ""}"></label>
@@ -1116,9 +1125,9 @@ async function saveDoc(it, isNew) {
   if (dbusy) return;
   if (needGitHub()) { $("#aseg [data-a=people]").click(); return; }
   const fi = $("#d-file"), file = fi && fi.files[0], title = $("#d-title").value.trim(), desc = $("#d-desc").value.trim(), tag = $("#d-tag").value.trim();
-  const sec = docSections().find(x => x.id === (isNew ? $("#d-sec").value : dsel.sec)), kind = isNew ? "pdf" : dext(it.name);
+  const sec = docSections().find(x => x.id === (isNew ? $("#d-sec").value : dsel.sec)), kind = isNew ? (sec.id === "m:tools" ? "html" : "pdf") : dext(it.name);
   if (!title) return toast("Add a title.");
-  if (isNew && !file) return toast("Choose a PDF first.");
+  if (isNew && !file) return toast(`Choose ${kind === "html" ? "the .html file" : "a PDF"} first.`);
   if (!file && !isNew && title === it.title && desc === (it.desc || "") && tag === (it.tag || "")) return toast("Nothing has changed yet.");
   if (file && dext(file.name) !== kind) return toast(`Choose a ${kind.toUpperCase()} file.`);
   if (file && file.size > DMAX) return toast("That file is over 40 MB, too large to save here.", 4000);
@@ -1128,13 +1137,13 @@ async function saveDoc(it, isNew) {
   let done = false;
   try {
     let data = null, info = {};
-    if (file) { say("Reading the file…"); data = new Uint8Array(await file.arrayBuffer()); if (kind === "pdf") info = await readPdf(data); }
+    if (file) { say("Reading the file…"); data = new Uint8Array(await file.arrayBuffer()); if (kind === "pdf") info = await readPdf(data); if (kind === "html" && !/<head[\s>]/i.test(td.decode(data.subarray(0, 4096)))) throw new Error("that isn't a web page file."); }
     // start from the newest catalog on GitHub; the commit is refused if anything else is saved in between
     say("Checking for the newest version…");
     const b = DIR.github.branch, head = (await gh("GET", `/git/ref/heads/${b}`)).object.sha, pre = sec.inv ? "investors/" : "", path = pre + "catalog.bin";
     const ckey = await aesKey(b64d(sec.inv ? S.raw.investor : S.raw.media), ["encrypt", "decrypt"]);
     const cat = JSON.parse(td.decode(await decChunk(await gh("GET", `/contents/${path}?ref=${head}`, null, true), "catalog", 0, true, ckey)));
-    const list = sec.list(cat), rec = isNew ? {id: "doc-" + hex(crypto.getRandomValues(new Uint8Array(6))), title: "", desc: "", tag: ""} : list.find(x => x.id === it.id);
+    const list = sec.list(cat), rec = isNew ? {id: "doc-" + hex(crypto.getRandomValues(new Uint8Array(6))), title: "", desc: "", tag: "", ...(kind === "html" ? {adm: true, dl: true} : {})} : list.find(x => x.id === it.id);
     if (!rec) throw new Error("this document was removed somewhere else. Reload the page and try again.");
     const files = [], gone = [];
     if (file) {
@@ -1142,7 +1151,7 @@ async function saveDoc(it, isNew) {
       const fkey = rec.adm ? await aesKey(b64d(S.raw.admin), ["encrypt"]) : ckey, old = [].concat(rec.enc || []);
       rec.enc = `enc/${hex(crypto.getRandomValues(new Uint8Array(8)))}.bin`;
       files.push([pre + rec.enc, await encFile(data, rec.id, fkey)]);
-      Object.assign(rec, {name: file.name, size: data.length, mime: kind === "pdf" ? "application/pdf" : rec.mime}, info);
+      Object.assign(rec, {name: file.name, size: data.length, mime: kind === "pdf" ? "application/pdf" : kind === "html" ? "text/html" : rec.mime}, info);
       const rest = JSON.stringify(cat); for (const p of old) if (!rest.includes(p)) gone.push(pre + p);
     }
     Object.assign(rec, {title, desc, tag: tag || rec.tag || (list[0] && list[0].tag) || "Document"});
@@ -1154,6 +1163,7 @@ async function saveDoc(it, isNew) {
     if (file) { delete urls[rec.id]; blobs[rec.id] = new Blob([data], {type: rec.mime}); }
     if (sec.inv) ICAT = cat; else CAT = cat;
     if (ICAT) linkInvestor();
+    if (file && sec.id === "m:tools") closeEstimator();
     dsel = {id: rec.id, sec: sec.id}; done = true;
   } catch (err) {
     const m = String(err.message || err);
@@ -1201,6 +1211,62 @@ async function commitAt(head, files, gone, message) {
   const c = await gh("POST", "/git/commits", {message, tree: t.sha, parents: [head]});
   await gh("PATCH", `/git/refs/heads/${b}`, {sha: c.sha, force: false});
 }
+
+// ---------- estimator (admins only) ----------
+// The estimator runs in a sandboxed frame that can't reach this page, its keys or its storage.
+// The frame gets a small stand-in for browser storage; what it saves is encrypted here with the admin key and kept in this browser only.
+const ESTORE = "ucm-estimator", EKEYS = ["uc_estimates", "uc_settings"];
+let estFrame = null, estSave = Promise.resolve();
+function estItem() { const g = (CAT && CAT.groups || []).find(x => x.key === "tools"); return g && g.items.find(x => x.adm && x.mime === "text/html"); }
+function closeEstimator() { if (estFrame) estFrame.remove(); estFrame = null; }
+const estKey = () => aesKey(b64d(S.raw.admin), ["encrypt", "decrypt"]);
+async function estRead() {
+  const raw = localStorage.getItem(ESTORE); if (!raw) return {};
+  try { return JSON.parse(td.decode(await decChunk(b64d(raw), "estimator-data", 0, true, await estKey()))); }
+  catch { localStorage.setItem(ESTORE + "-unreadable", raw); toast("Saved estimates on this browser couldn't be opened. Restore them from a backup file.", 7000); return {}; }
+}
+function estShim(data) {
+  const js = `(()=>{const d=${JSON.stringify(data)},P=${JSON.stringify(location.origin)},w={};let n=0;
+const send=(m,t)=>parent.postMessage(m,P,t||[]),ask=(m,t)=>new Promise(r=>{m.id=++n;w[n]=r;send(m,t)});
+Object.defineProperty(window,"localStorage",{configurable:true,value:{getItem:k=>k in d?d[k]:null,setItem(k,v){d[k]=String(v);send({est:"set",k,v:d[k]})},removeItem(k){delete d[k];send({est:"set",k,v:null})}}});
+addEventListener("message",e=>{if(e.source!==parent||e.origin!==P||!e.data)return;const m=e.data;if(m.est==="data"){for(const k in d)delete d[k];Object.assign(d,m.d)}else if(w[m.id]){w[m.id](m.ok);delete w[m.id]}});
+window.claude={use:async k=>k==="downloads"?{save:async o=>{const b=await o.data.arrayBuffer();if(!await ask({est:"file",name:o.filename,type:o.data.type,b},[b]))throw new Error("not saved")}}:null};
+const c=navigator.clipboard;Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async t=>{try{await c.writeText(t)}catch{if(!await ask({est:"copy",t}))throw new Error("blocked")}}}});
+})()`;
+  return "<script>" + js.replace(/</g, "\\u003c") + "<" + "/script>";
+}
+function estPlace() { $("#p-estimator").style.top = document.querySelector("header").offsetHeight + "px"; }
+addEventListener("resize", estPlace);
+async function openEstimator() {
+  estPlace(); scrollTo(0, 0);
+  if (estFrame) return;
+  const item = estItem(), msg = $("#estmsg"); msg.hidden = false; msg.textContent = "Unlocking the estimator…";
+  const f = estFrame = document.createElement("iframe");
+  try {
+    item._key = S.keys.admin; item._path = item.enc;
+    const html = await (await getBlob(item)).text(), data = await estRead();
+    if (estFrame !== f) return;
+    f.setAttribute("sandbox", "allow-scripts"); f.setAttribute("allow", "clipboard-write"); f.title = item.title;
+    f.srcdoc = html.replace(/<head[^>]*>/i, m => m + estShim(data));
+    $("#p-estimator").appendChild(f); msg.hidden = true;
+  } catch (err) { estFrame = null; msg.textContent = "Couldn't open the estimator: " + (err.message || err); }
+}
+addEventListener("message", async e => {
+  if (!estFrame || e.source !== estFrame.contentWindow || !e.data || !ADMIN()) return;
+  const m = e.data, reply = ok => e.source.postMessage({id: m.id, ok}, "*");
+  if (m.est === "set" && EKEYS.includes(m.k) && (m.v === null || typeof m.v === "string")) {
+    estSave = estSave.then(async () => {
+      const d = await estRead(); if (m.v === null) delete d[m.k]; else d[m.k] = m.v;
+      localStorage.setItem(ESTORE, b64e(await encSmall(te.encode(JSON.stringify(d)), "estimator-data", await estKey())));
+    }).catch(() => toast("NOT SAVED: this browser's storage is full or blocked. Use Back up estimates now.", 9000));
+  } else if (m.est === "file" && m.b instanceof ArrayBuffer && /^[\w .()-]+\.(pdf|json)$/.test(m.name || "")) {
+    try { const u = URL.createObjectURL(new Blob([m.b], {type: /pdf$/.test(m.name) ? "application/pdf" : "application/json"})); saveURL(u, m.name); setTimeout(() => URL.revokeObjectURL(u), 120000); reply(true); } catch { reply(false); }
+  } else if (m.est === "copy" && typeof m.t === "string") {
+    try { await navigator.clipboard.writeText(m.t); reply(true); } catch { reply(false); }
+  }
+});
+// another tab saved an estimate: hand this tab's estimator the newest list
+addEventListener("storage", async e => { if (e.key === ESTORE && estFrame && estFrame.contentWindow) estFrame.contentWindow.postMessage({est: "data", d: await estRead()}, "*"); });
 
 start();
 </script>
