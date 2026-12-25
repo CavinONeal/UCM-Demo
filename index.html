@@ -175,6 +175,10 @@ td.num{color:var(--muted)}
 .gh h3{font-size:14px;color:var(--navy);margin-bottom:6px}
 .gh ol{margin:6px 0 10px;padding-left:20px;font-size:13px;color:var(--muted)}
 .ok{color:var(--teal-d)}.bad{color:var(--red)}
+.seg{display:flex;gap:6px;margin:14px 0}
+.seg button{appearance:none;font:600 14px system-ui;padding:9px 14px;border-radius:9px;border:1px solid #C9D3DD;background:#fff;color:var(--navy);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.form input[type=file]{font:14px system-ui;padding:10px;border:1px dashed #C9D3DD;border-radius:8px;width:100%;background:#FAFBFC}
 
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 16px;
   border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:20;max-width:90vw}
@@ -300,6 +304,8 @@ footer{color:var(--muted);font-size:12.5px;padding:10px 0 20px}
     <div id="ibody" hidden></div>
   </section>
   <section role="tabpanel" id="p-admin" aria-labelledby="t-admin" hidden>
+    <div class="seg" id="aseg"><button type="button" data-a="people" aria-pressed="true">People and passwords</button><button type="button" data-a="docs" aria-pressed="false">Documents</button></div>
+    <div id="a-people">
     <div class="ph"><h2>People and passwords</h2><div class="tools"><input class="inp" id="ufind" name="ucm-people-filter" type="search" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search people" style="width:220px"><button class="btn p" id="uadd" type="button">+ Add person</button></div></div>
     <div class="alay">
       <div>
@@ -307,6 +313,14 @@ footer{color:var(--muted);font-size:12.5px;padding:10px 0 20px}
         <div class="box gh" id="ghbox"></div>
       </div>
       <div class="box"><form class="form" id="uform" autocomplete="off"></form></div>
+    </div>
+    </div>
+    <div id="a-docs" hidden>
+      <div class="ph"><h2>Documents</h2><div class="tools"><input class="inp" id="dfind" name="ucm-doc-filter" type="search" autocomplete="off" placeholder="Search documents" style="width:220px"><button class="btn p" id="dadd" type="button">+ Add document</button></div></div>
+      <div class="alay">
+        <div class="tbl"><table class="utbl"><thead><tr><th>Document</th><th>Who can see it</th><th class="num">Size</th></tr></thead><tbody id="dtable"></tbody></table></div>
+        <div class="box"><form class="form" id="dform" autocomplete="off"></form></div>
+      </div>
     </div>
   </section>
   <footer>UnderCurrent Marine EV · Bradenton, Florida · Specifications shown are design targets.</footer>
@@ -560,6 +574,9 @@ $("#ffind").oninput = () => { $("#ffind").dataset.touched = 1; drawFiles(); };
 // ---------- investor ----------
 async function openInvestor() {
   ICAT = await loadCatalog("investors/catalog.bin", S.keys.investor);
+  linkInvestor();
+}
+function linkInvestor() {
   ICAT.videos = ICAT.videos || [];
   for (const it of [...ICAT.videos, ...GI(ICAT)]) { it._key = S.keys.investor; it._path = Array.isArray(it.enc) ? it.enc.map(e => "investors/" + e) : "investors/" + it.enc; it.inv = true; }
   // investor videos also play in the Videos tab, after the main library's
@@ -618,6 +635,9 @@ async function openItem(id) {
   openViewer(v, item);
 }
 let VW = null, PDFJS = null;
+async function needPdfjs() {
+  if (!PDFJS) { PDFJS = await import(new URL("assets/pdfjs/pdf.min.mjs", location.href).href); PDFJS.GlobalWorkerOptions.workerSrc = new URL("assets/pdfjs/pdf.worker.min.mjs", location.href).href; }
+}
 async function openViewer(v, orig) {
   closeViewer();
   const isModel = v.mime === "text/html";
@@ -644,7 +664,7 @@ async function openViewer(v, orig) {
       body.innerHTML = ""; body.appendChild(f);
       return;
     }
-    if (!PDFJS) { PDFJS = await import(new URL("assets/pdfjs/pdf.min.mjs", location.href).href); PDFJS.GlobalWorkerOptions.workerSrc = new URL("assets/pdfjs/pdf.worker.min.mjs", location.href).href; }
+    await needPdfjs();
     me.doc = await PDFJS.getDocument({data: new Uint8Array(await blob.arrayBuffer()), standardFontDataUrl: new URL("assets/pdfjs/standard_fonts/", location.href).href, isEvalSupported: false}).promise;
     if (VW !== me) { me.doc.destroy(); return; }
     me.pages = [];
@@ -865,7 +885,7 @@ function drawAdmin() {
     <td><div class="nm">${esc(u.name)}${u.uid === S.uid ? ` <span class="muted" style="font-weight:400">(you)</span>` : ""}</div><small>${esc(u.company || "")}</small></td>
     <td>${esc(u.email || "")}<small>${esc(u.phone || "")}</small></td>
     <td>${accBadges(u.access)}</td><td class="muted" style="white-space:nowrap">${esc(u.created || "")}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">No one matches.</td></tr>`;
-  drawForm(); drawGitHub();
+  drawForm(); drawGitHub(); drawDocs();
 }
 $("#ufind").oninput = () => { $("#ufind").dataset.touched = 1; drawAdmin(); };
 $("#utable").onclick = e => { const tr = e.target.closest("tr[data-uid]"); if (!tr) return; sel = DIR.users.find(u => u.uid === tr.dataset.uid); drawAdmin(); };
@@ -991,7 +1011,7 @@ function drawGitHub() {
   const g = DIR.github || {}, on = !!g.token;
   $("#ghbox").innerHTML = `<h3>Saving to GitHub: ${on ? `<span class="ok">connected</span>` : `<span class="bad">not connected</span>`}</h3>
     ${on ? `<p class="note">Changes are saved to ${esc(g.owner)}/${esc(g.repo)}. ${g.expires ? "The token expires on " + esc(g.expires) + "." : ""}</p>` : `
-    <p class="note warn">The Admin tab saves changes by updating two files in your GitHub repo. It needs a GitHub token once:</p>
+    <p class="note warn">The Admin tab saves changes by updating files in your GitHub repo. It needs a GitHub token once:</p>
     <ol><li>On GitHub, open <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b> and choose <b>Generate new token</b>.</li>
     <li>Under <b>Repository access</b>, pick <b>Only select repositories</b> and choose <b>${esc(GHD.repo)}</b>.</li>
     <li>Under <b>Permissions</b>, set <b>Contents</b> to <b>Read and write</b>. Generate it and paste it here.</li></ol>`}
@@ -1014,6 +1034,137 @@ async function connectGitHub() {
     DIR = nextDir; toast("Connected. The Admin tab can now save changes.", 3500);
   } catch (err) { DIR.github = prev; toast("Couldn't connect: " + (err.message || err), 5000); }
   finally { setBusy(false); drawAdmin(); }
+}
+
+// ---------- admin: documents ----------
+// A new file is encrypted here with the key of its section, then saved to GitHub in one commit with the updated catalog.
+let dsel = null, dbusy = false;
+const DMAX = 40 * 1024 * 1024;
+$("#aseg").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#aseg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("#a-people").hidden = b.dataset.a !== "people"; $("#a-docs").hidden = b.dataset.a !== "docs"; if (DIR) drawDocs(); };
+// Sections that hold documents. cat = which catalog; list(c) = that section's array inside a catalog.
+function docSections() {
+  const g = (key, i) => c => (c.groups || []).find((x, n) => key != null ? x.key === key : n === i).items;
+  const out = [{id: "m:docs", label: "Technical documents", inv: false, list: c => c.docs, who: "Everyone with a password"}];
+  for (const x of CAT.groups || []) { const adm = x.items.length > 0 && x.items.every(i => i.adm);
+    out.push({id: "m:" + x.key, label: x.title || x.key, inv: false, adm, list: g(x.key), who: adm ? "Admins only" : "Everyone with a password"}); }
+  if (ICAT) ICAT.groups.forEach((x, n) => out.push({id: "i:" + (x.key ?? n), label: x.title || "Investor documents", inv: true, list: g(x.key ?? null, n), who: "Investor access only"}));
+  return out;
+}
+const dext = n => String(n || "").split(".").pop().toLowerCase();
+const canSwap = it => !it.view && ["pdf", "zip"].includes(dext(it.name));
+function drawDocs() {
+  if (!DIR || $("#a-docs").hidden) return;
+  const q = $("#dfind").value.trim().toLowerCase();
+  $("#dtable").innerHTML = docSections().map(sec => {
+    const l = sec.list(sec.inv ? ICAT : CAT).filter(x => !q || (x.title + " " + x.name).toLowerCase().includes(q));
+    return l.length ? `<tr class="folder"><td colspan="3">${esc(sec.label)}</td></tr>` + l.map(x => `<tr data-doc="${esc(x.id)}" data-sec="${esc(sec.id)}" class="${dsel && dsel.id === x.id ? "sel" : ""}">
+      <td><div class="nm">${esc(x.title)}</div><small>${esc(x.name)}${x.pages ? " · " + x.pages + (x.pages === 1 ? " page" : " pages") : ""}</small></td><td>${esc(x.adm ? "Admins only" : sec.who)}</td><td class="num">${mb(x.size)}</td></tr>`).join("") : "";
+  }).join("") || `<tr><td colspan="3" class="muted">No documents match.</td></tr>`;
+  if (!dbusy) drawDocForm();
+}
+$("#dfind").oninput = () => { const f = dsel; dsel = null; drawDocs(); dsel = f; };
+$("#dtable").onclick = e => { const tr = e.target.closest("tr[data-doc]"); if (!tr || dbusy) return; dsel = {id: tr.dataset.doc, sec: tr.dataset.sec}; drawDocs(); };
+$("#dadd").onclick = () => { if (dbusy) return; dsel = {id: null}; drawDocs(); $("#d-title").focus(); };
+function drawDocForm() {
+  const f = $("#dform"), secs = docSections();
+  if (!dsel) { f.innerHTML = `<h3>Select a document</h3><p class="note">Pick a document in the list to replace its file or change its title, or add a new one. Files are locked in your browser before they are saved.</p>`; f.onsubmit = e => e.preventDefault(); return; }
+  const isNew = !dsel.id, sec = isNew ? null : secs.find(x => x.id === dsel.sec), it = isNew ? {} : sec.list(sec.inv ? ICAT : CAT).find(x => x.id === dsel.id);
+  if (!it) { dsel = null; return drawDocForm(); }
+  const swap = isNew || canSwap(it), kind = isNew ? "pdf" : dext(it.name);
+  f.innerHTML = `<h3>${isNew ? "Add a document" : esc(it.title)}</h3>
+    ${isNew ? `<label>Section<select class="inp" id="d-sec">${secs.filter(x => !x.adm).map(x => `<option value="${esc(x.id)}">${esc(x.label)} (${esc(x.who.toLowerCase())})</option>`).join("")}</select></label>` : `<p class="note">Now: <b>${esc(it.name)}</b>, ${mb(it.size)}${it.pages ? ", " + it.pages + (it.pages === 1 ? " page" : " pages") : ""}. ${esc(it.adm ? "Admins only" : sec.who)}.</p>`}
+    ${swap ? `<label>${isNew ? "PDF file" : `New ${kind.toUpperCase()} file (leave empty to keep the current one)`}<input type="file" id="d-file" accept=".${kind}"></label>` : `<p class="note warn">This file can't be replaced here, because its on-screen view is prepared separately. You can still change its title and description.</p>`}
+    <label>Title<input class="inp" id="d-title" value="${esc(it.title || "")}"></label>
+    <label>Description<textarea class="inp" id="d-desc" rows="3">${esc(it.desc || "")}</textarea></label>
+    <label>Label on the card<input class="inp" id="d-tag" value="${esc(it.tag || "")}" placeholder="${isNew ? "Leave empty to use the section's label" : ""}"></label>
+    <div class="fbtns"><button class="btn p" type="submit" id="d-save">${isNew ? "Add document" : "Save changes"}</button><button class="btn l" type="button" id="d-cancel">Close</button></div>
+    <p class="note" id="d-msg" role="status">${isNew ? "" : "Check that the title and description still match the new file. "}Changes go live on the site a minute or two after you save.</p>`;
+  $("#d-cancel").onclick = () => { if (dbusy) return; dsel = null; drawDocs(); };
+  f.onsubmit = e => { e.preventDefault(); saveDoc(it, isNew); };
+}
+async function encFile(data, id, key) {
+  const n = Math.max(1, Math.ceil(data.length / CH)), out = new Uint8Array(data.length + n * 28); let o = 0;
+  for (let i = 0; i < n; i++) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({name: "AES-GCM", iv, additionalData: te.encode(`${id}:${i}:${i === n - 1 ? 1 : 0}`)}, key, data.subarray(i * CH, (i + 1) * CH)));
+    out.set(iv, o); out.set(ct, o + 12); o += 12 + ct.length;
+  }
+  return out;
+}
+async function readPdf(data) {
+  await needPdfjs();
+  let doc;
+  try { doc = await PDFJS.getDocument({data: data.slice(), standardFontDataUrl: new URL("assets/pdfjs/standard_fonts/", location.href).href, isEvalSupported: false}).promise; }
+  catch { throw new Error("that file couldn't be opened as a PDF. If it has a password, save a copy without one."); }
+  try {
+    const pg = await doc.getPage(1), v1 = pg.getViewport({scale: 1}), W = 480, H = 360, land = v1.width > v1.height;
+    const vp = pg.getViewport({scale: land ? Math.min(W / v1.width, H / v1.height) : W / v1.width}), a = document.createElement("canvas"), c = document.createElement("canvas");
+    a.width = Math.ceil(vp.width); a.height = Math.ceil(vp.height); await pg.render({canvasContext: a.getContext("2d"), viewport: vp}).promise;
+    c.width = W; c.height = H; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.drawImage(a, (W - a.width) / 2, land ? (H - a.height) / 2 : 0);
+    return {pages: doc.numPages, thumb: c.toDataURL("image/jpeg", .82)};
+  } finally { doc.destroy(); }
+}
+async function saveDoc(it, isNew) {
+  if (dbusy) return;
+  if (needGitHub()) { $("#aseg [data-a=people]").click(); return; }
+  const fi = $("#d-file"), file = fi && fi.files[0], title = $("#d-title").value.trim(), desc = $("#d-desc").value.trim(), tag = $("#d-tag").value.trim();
+  const sec = docSections().find(x => x.id === (isNew ? $("#d-sec").value : dsel.sec)), kind = isNew ? "pdf" : dext(it.name);
+  if (!title) return toast("Add a title.");
+  if (isNew && !file) return toast("Choose a PDF first.");
+  if (!file && !isNew && title === it.title && desc === (it.desc || "") && tag === (it.tag || "")) return toast("Nothing has changed yet.");
+  if (file && dext(file.name) !== kind) return toast(`Choose a ${kind.toUpperCase()} file.`);
+  if (file && file.size > DMAX) return toast("That file is over 40 MB, too large to save here.", 4000);
+  if (file && !file.size) return toast("That file is empty.");
+  const say = m => { const e = $("#d-msg"); if (e) e.textContent = m; };
+  dbusy = true; document.querySelectorAll("#dform button, #dform input, #dform textarea, #dform select, #dadd").forEach(b => b.disabled = true);
+  let done = false;
+  try {
+    let data = null, info = {};
+    if (file) { say("Reading the file…"); data = new Uint8Array(await file.arrayBuffer()); if (kind === "pdf") info = await readPdf(data); }
+    // start from the newest catalog on GitHub; the commit is refused if anything else is saved in between
+    say("Checking for the newest version…");
+    const b = DIR.github.branch, head = (await gh("GET", `/git/ref/heads/${b}`)).object.sha, pre = sec.inv ? "investors/" : "", path = pre + "catalog.bin";
+    const ckey = await aesKey(b64d(sec.inv ? S.raw.investor : S.raw.media), ["encrypt", "decrypt"]);
+    const cat = JSON.parse(td.decode(await decChunk(await gh("GET", `/contents/${path}?ref=${head}`, null, true), "catalog", 0, true, ckey)));
+    const list = sec.list(cat), rec = isNew ? {id: "doc-" + hex(crypto.getRandomValues(new Uint8Array(6))), title: "", desc: "", tag: ""} : list.find(x => x.id === it.id);
+    if (!rec) throw new Error("this document was removed somewhere else. Reload the page and try again.");
+    const files = [], gone = [];
+    if (file) {
+      say("Locking the file…");
+      const fkey = rec.adm ? await aesKey(b64d(S.raw.admin), ["encrypt"]) : ckey, old = [].concat(rec.enc || []);
+      rec.enc = `enc/${hex(crypto.getRandomValues(new Uint8Array(8)))}.bin`;
+      files.push([pre + rec.enc, await encFile(data, rec.id, fkey)]);
+      Object.assign(rec, {name: file.name, size: data.length, mime: kind === "pdf" ? "application/pdf" : rec.mime}, info);
+      const rest = JSON.stringify(cat); for (const p of old) if (!rest.includes(p)) gone.push(pre + p);
+    }
+    Object.assign(rec, {title, desc, tag: tag || rec.tag || (list[0] && list[0].tag) || "Document"});
+    if (isNew) list.push(rec);
+    files.push([path, await encSmall(te.encode(JSON.stringify(cat)), "catalog", ckey)]);
+    say("Saving to GitHub…");
+    await commitAt(head, files, gone, isNew ? "Library: add a document" : file ? "Library: replace a document" : "Library: update a document's details");
+    // show it here right away; the site itself catches up in a minute or two
+    if (file) { delete urls[rec.id]; blobs[rec.id] = new Blob([data], {type: rec.mime}); }
+    if (sec.inv) ICAT = cat; else CAT = cat;
+    if (ICAT) linkInvestor();
+    dsel = {id: rec.id, sec: sec.id}; done = true;
+  } catch (err) {
+    const m = String(err.message || err);
+    toast("Not saved: " + (/422|409/.test(m) ? "something else was saved at the same moment. Please try again." : m), 6000); say("Not saved. Nothing on the site has changed.");
+  } finally {
+    dbusy = false;
+    $("#dadd").disabled = false;
+    if (done) { build(); drawDocs(); toast(`Saved ${title}. Live in a minute or two.`, 4000); }
+    else document.querySelectorAll("#dform button, #dform input, #dform textarea, #dform select, #dadd").forEach(x => x.disabled = false);
+  }
+}
+async function commitAt(head, files, gone, message) {
+  const b = DIR.github.branch, base = await gh("GET", `/git/commits/${head}`), tree = gone.map(path => ({path, mode: "100644", type: "blob", sha: null}));
+  for (const [path, data] of files) { const bl = await gh("POST", "/git/blobs", {content: b64e(data), encoding: "base64"}); tree.push({path, mode: "100644", type: "blob", sha: bl.sha}); }
+  const t = await gh("POST", "/git/trees", {base_tree: base.tree.sha, tree});
+  const c = await gh("POST", "/git/commits", {message, tree: t.sha, parents: [head]});
+  await gh("PATCH", `/git/refs/heads/${b}`, {sha: c.sha, force: false});
 }
 
 start();
