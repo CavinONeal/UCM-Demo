@@ -1079,9 +1079,15 @@ function drawDocForm() {
     <label>Title<input class="inp" id="d-title" value="${esc(it.title || "")}"></label>
     <label>Description<textarea class="inp" id="d-desc" rows="3">${esc(it.desc || "")}</textarea></label>
     <label>Label on the card<input class="inp" id="d-tag" value="${esc(it.tag || "")}" placeholder="${isNew ? "Leave empty to use the section's label" : ""}"></label>
-    <div class="fbtns"><button class="btn p" type="submit" id="d-save">${isNew ? "Add document" : "Save changes"}</button><button class="btn l" type="button" id="d-cancel">Close</button></div>
+    <div class="fbtns"><button class="btn p" type="submit" id="d-save">${isNew ? "Add document" : "Save changes"}</button><button class="btn l" type="button" id="d-cancel">Close</button>${isNew ? "" : `<button class="btn l bad" type="button" id="d-rm">Remove…</button>`}</div>
+    ${isNew ? "" : `<div class="note warn" id="d-rmbox" hidden><p style="margin:0 0 10px">Remove <b>${esc(it.title)}</b> from the library? Nobody will be able to open it here, and there is no undo button.</p><div class="fbtns"><button class="btn p" type="button" id="d-rmyes">Yes, remove it</button><button class="btn l" type="button" id="d-rmno">Keep it</button></div></div>`}
     <p class="note" id="d-msg" role="status">${isNew ? "" : "Check that the title and description still match the new file. "}Changes go live on the site a minute or two after you save.</p>`;
   $("#d-cancel").onclick = () => { if (dbusy) return; dsel = null; drawDocs(); };
+  if (!isNew) {
+    $("#d-rm").onclick = () => { if (dbusy) return; $("#d-rmbox").hidden = false; $("#d-rmno").focus(); $("#d-rmbox").scrollIntoView({block: "nearest"}); };
+    $("#d-rmno").onclick = () => { $("#d-rmbox").hidden = true; };
+    $("#d-rmyes").onclick = () => removeDoc(it);
+  }
   f.onsubmit = e => { e.preventDefault(); saveDoc(it, isNew); };
 }
 async function encFile(data, id, key) {
@@ -1157,6 +1163,35 @@ async function saveDoc(it, isNew) {
     $("#dadd").disabled = false;
     if (done) { build(); drawDocs(); toast(`Saved ${title}. Live in a minute or two.`, 4000); }
     else document.querySelectorAll("#dform button, #dform input, #dform textarea, #dform select, #dadd").forEach(x => x.disabled = false);
+  }
+}
+// Takes a document out of its catalog and deletes its files, in one commit.
+async function removeDoc(it) {
+  if (dbusy) return;
+  if (needGitHub()) { $("#aseg [data-a=people]").click(); return; }
+  const sec = docSections().find(x => x.id === dsel.sec), say = m => { const e = $("#d-msg"); if (e) e.textContent = m; };
+  const lock = on => document.querySelectorAll("#dform button, #dform input, #dform textarea, #dform select, #dadd").forEach(b => b.disabled = on);
+  dbusy = true; lock(true); let done = false;
+  try {
+    say("Removing…");
+    const b = DIR.github.branch, head = (await gh("GET", `/git/ref/heads/${b}`)).object.sha, pre = sec.inv ? "investors/" : "", path = pre + "catalog.bin";
+    const ckey = await aesKey(b64d(sec.inv ? S.raw.investor : S.raw.media), ["encrypt", "decrypt"]);
+    const cat = JSON.parse(td.decode(await decChunk(await gh("GET", `/contents/${path}?ref=${head}`, null, true), "catalog", 0, true, ckey)));
+    const list = sec.list(cat), i = list.findIndex(x => x.id === it.id);
+    if (i < 0) throw new Error("this document was already removed. Reload the page.");
+    if (list.length < 2) throw new Error("this is the only document in its section, so replace it instead.");
+    const [rec] = list.splice(i, 1), rest = JSON.stringify(cat);
+    const gone = [...new Set([].concat(rec.enc || [], (rec.view && rec.view.enc) || []))].filter(p => !rest.includes(p)).map(p => pre + p);
+    await commitAt(head, [[path, await encSmall(te.encode(JSON.stringify(cat)), "catalog", ckey)]], gone, "Library: remove a document");
+    if (sec.inv) ICAT = cat; else CAT = cat;
+    if (ICAT) linkInvestor();
+    delete urls[it.id]; delete blobs[it.id]; dsel = null; done = true;
+  } catch (err) {
+    const m = String(err.message || err);
+    toast("Not removed: " + (/422|409/.test(m) ? "something else was saved at the same moment. Please try again." : m), 6000); say("Not removed. Nothing on the site has changed.");
+  } finally {
+    dbusy = false; lock(false);
+    if (done) { build(); drawDocs(); toast(`Removed ${it.title}. Gone from the site in a minute or two.`, 4000); }
   }
 }
 async function commitAt(head, files, gone, message) {
